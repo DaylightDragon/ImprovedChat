@@ -5,14 +5,11 @@ import com.teamresourceful.resourcefulconfig.api.annotations.ConfigEntry;
 import com.teamresourceful.resourcefulconfig.api.annotations.ConfigOption;
 import com.teamresourceful.resourcefulconfig.api.types.options.EntryType;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
+import org.lwjgl.glfw.GLFW;
 
-@Config(value = ImprovedChatCommon.MODID)
+@Config(value = "settings")
 public class ModConfig {
-    @ConfigEntry(
-            id = "prefixFeatureEnabled",
-            translation = "improvedchat.config.feature.prefix.name"
-    )
-    public static boolean PREFIX_FEATURE_ENABLED = false;
+    @ConfigOption.Separator(value = "General", description = "General features and options")
 
     @ConfigEntry(
             id = "dontClearChatFeatureEnabled",
@@ -20,11 +17,35 @@ public class ModConfig {
     )
     public static boolean DONT_CLEAR_CHAT_FEATURE_ENABLED = false;
 
+    @ConfigOption.Keybind
     @ConfigEntry(
-            id = "ChatFilterFeatureEnabled",
+            id = "chatPeekFeatureKey",
+            translation = "improvedchat.config.feature.key.chatpeek.name"
+    )
+    public static int CHAT_PEEK_FEATURE_KEY = 0;
+
+    @ConfigOption.Separator(value = "Filters", description = "Features related to filtering chat messages")
+
+    @ConfigEntry(
+            id = "chatFilterFeatureEnabled",
             translation = "improvedchat.config.feature.chatfilter.name"
     )
     public static boolean CHAT_FILTER_FEATURE_ENABLED = false;
+
+    @ConfigOption.Keybind
+    @ConfigEntry(
+            id = "chatFilterFeatureSwitchKey",
+            translation = "improvedchat.config.feature.key.switch.chatfilter.name"
+    )
+    public static int CHAT_FILTER_SWITCH_KEY = 0;
+
+    @ConfigOption.Separator(value = "Prefixes", description = "Features related to adding prefixes")
+
+    @ConfigEntry(
+            id = "prefixFeatureEnabled",
+            translation = "improvedchat.config.feature.prefix.name"
+    )
+    public static boolean PREFIX_FEATURE_ENABLED = false;
 
     @ConfigEntry(
             id = "prefixUserSetText",

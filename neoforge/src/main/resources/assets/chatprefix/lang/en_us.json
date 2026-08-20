@@ -1,6 +1,10 @@
 {
   "improvedchat.config.feature.prefix.name": "Enable prefixes for sent messages",
-  "improvedchat.config.feature.dontclearchat.name": "Enable prefixes for sent messages",
+  "improvedchat.config.feature.dontclearchat.name": "Don't clear chat",
+  "improvedchat.config.feature.chatfilter.name": "Enable chat filters",
+  "improvedchat.config.feature.prefixusersettext.name": "Prefix text",
+  "improvedchat.config.feature.key.chatpeek.name": "Chat peek key",
+  "improvedchat.config.feature.key.switch.chatfilter.name": "Chat filters switch key",
 
   "key.categories.chatimprovements": "Chat Prefix",
   "key.improvedchat.toggle_prefix": "Toggle Message Prefix",
