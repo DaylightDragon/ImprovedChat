@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "org.daylight.improvedchat.common.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "ChatComponentAccessor",
+    "ChatComponentMixin",
+    "ClientPacketListenerMixin",
+    "GuiMessageLineMixin",
+    "GuiMessageMixin",
+    "GuiMixin"
+  ],
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

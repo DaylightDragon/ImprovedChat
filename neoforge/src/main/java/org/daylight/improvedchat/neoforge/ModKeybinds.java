@@ -15,7 +15,7 @@ import org.daylight.improvedchat.common.ModKeybindListeners;
 import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
-import org.daylight.improvedchat.neoforge.mixin.ChatComponentAccessor;
+import org.daylight.improvedchat.common.mixin.ChatComponentAccessor;
 import org.daylight.improvedchat.common.mixininterface.IGuiMessageLink;
 import org.lwjgl.glfw.GLFW;
 

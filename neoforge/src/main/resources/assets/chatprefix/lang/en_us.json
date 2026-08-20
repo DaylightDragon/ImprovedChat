@@ -5,6 +5,7 @@
   "improvedchat.config.feature.prefixusersettext.name": "Prefix text",
   "improvedchat.config.feature.key.chatpeek.name": "Chat peek key",
   "improvedchat.config.feature.key.switch.chatfilter.name": "Chat filters switch key",
+  "improvedchat.config.feature.key.switch.chatprefix.name": "Chat prefixes switch key",
 
   "key.categories.chatimprovements": "Chat Prefix",
   "key.improvedchat.toggle_prefix": "Toggle Message Prefix",

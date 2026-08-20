@@ -6,12 +6,7 @@
   "mixins": [
   ],
   "client": [
-    "ChatComponentAccessor",
-    "ChatComponentMixin",
-    "ClientPacketListenerMixin",
-    "GuiMessageLineMixin",
-    "GuiMessageMixin",
-    "GuiMixin"
+
   ],
   "injectors": {
     "defaultRequire": 1

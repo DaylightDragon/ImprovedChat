@@ -1,4 +1,4 @@
-package org.daylight.improvedchat.neoforge.mixin;
+package org.daylight.improvedchat.common.mixin;
 
 import net.minecraft.client.gui.Gui;
 import org.daylight.improvedchat.common.util.TemporaryFlags;
