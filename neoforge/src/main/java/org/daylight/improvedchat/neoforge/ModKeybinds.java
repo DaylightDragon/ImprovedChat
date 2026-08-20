@@ -1,5 +1,6 @@
 package org.daylight.improvedchat.neoforge;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -10,6 +11,8 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
+import org.daylight.improvedchat.common.ModKeybindListeners;
+import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.neoforge.mixin.ChatComponentAccessor;
@@ -19,26 +22,26 @@ import org.lwjgl.glfw.GLFW;
 import java.util.List;
 
 public class ModKeybinds {
-    public static final KeyMapping CHAT_PEEK_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".chat_peek",
-            GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories." + ImprovedChatCommon.MODID);
+//    public static final KeyMapping CHAT_PEEK_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".chat_peek",
+//            GLFW.GLFW_KEY_UNKNOWN,
+//            "key.categories." + ImprovedChatCommon.MODID);
 
-    public static final KeyMapping TOGGLE_PREFIX_FEATURE = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_prefix",
-            GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories." + ImprovedChatCommon.MODID);
-
-    public static final KeyMapping TOGGLE_CHAT_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_chat_filter",
-            GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories." + ImprovedChatCommon.MODID);
+//    public static final KeyMapping TOGGLE_PREFIX_FEATURE = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_prefix",
+//            GLFW.GLFW_KEY_UNKNOWN,
+//            "key.categories." + ImprovedChatCommon.MODID);
+//
+//    public static final KeyMapping TOGGLE_CHAT_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_chat_filter",
+//            GLFW.GLFW_KEY_UNKNOWN,
+//            "key.categories." + ImprovedChatCommon.MODID);
 
     public static final KeyMapping MESSAGE_ADD_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".message_add_filter",
             GLFW.GLFW_KEY_UNKNOWN,
             "key.categories." + ImprovedChatCommon.MODID);
 
     public static void register(RegisterKeyMappingsEvent event) {
-        event.register(CHAT_PEEK_KEY);
-        event.register(TOGGLE_CHAT_FILTER_KEY);
-        event.register(TOGGLE_PREFIX_FEATURE);
+//        event.register(CHAT_PEEK_KEY);
+//        event.register(TOGGLE_CHAT_FILTER_KEY);
+//        event.register(TOGGLE_PREFIX_FEATURE);
         event.register(MESSAGE_ADD_FILTER_KEY);
     }
 
@@ -47,12 +50,16 @@ public class ModKeybinds {
     }
 
     private static void onKeyInput(InputEvent.Key event) {
-        if(TOGGLE_PREFIX_FEATURE.consumeClick()) {
-            ModCommands.toggleChatPrefix();
-        }
-        if(TOGGLE_CHAT_FILTER_KEY.consumeClick()) {
-            ModCommands.toggleChatFilter();
-        }
+        ModKeybindListeners.CHAT_PREFIX_SWITCH_LISTENER.onRawKeyInput(event.getAction(), event.getKey());
+        ModKeybindListeners.CHAT_FILTER_SWITCH_LISTENER.onRawKeyInput(event.getAction(), event.getKey());
+
+//        if(TOGGLE_PREFIX_FEATURE.consumeClick()) {
+//            ModCommands.toggleChatPrefix();
+//        }
+//        if(TOGGLE_CHAT_FILTER_KEY.consumeClick()) {
+//            ModCommands.toggleChatFilter();
+//        }
+
 //        if(MESSAGE_ADD_FILTER_KEY.getKey().getValue() == event.getKey()) {
 //            if(Minecraft.getInstance().screen instanceof ChatScreen) {
 //                openSelectedMessageFilterMenu();
@@ -64,7 +71,11 @@ public class ModKeybinds {
     }
 
     public static void onClientTick(ClientTickEvent event) {
-        TemporaryData.CHAT_PEEK_ACTIVE = CHAT_PEEK_KEY.isDown();
+        TemporaryData.CHAT_PEEK_ACTIVE = InputConstants.isKeyDown(
+                Minecraft.getInstance().getWindow().getWindow(),
+                ModConfig.CHAT_PEEK_FEATURE_KEY
+        );
+
         if(MESSAGE_ADD_FILTER_KEY.isDown()) {
             openSelectedMessageFilterMenu();
         }

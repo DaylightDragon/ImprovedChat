@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.util.Mth;
 import org.daylight.improvedchat.common.config.ModConfig;
-import org.daylight.improvedchat.neoforge.Config;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.dto.ElementRect;

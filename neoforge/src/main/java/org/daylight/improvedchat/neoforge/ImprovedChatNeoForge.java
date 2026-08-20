@@ -27,7 +27,6 @@ public class ImprovedChatNeoForge {
         modEventBus.register(new ModBussEvents());
 
         ImprovedChatCommon.init();
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
