@@ -1,4 +1,4 @@
-package org.daylight.improvedchat.neoforge.filter;
+package org.daylight.improvedchat.common.filter;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.GuiMessage;
@@ -20,8 +20,7 @@ public class MessageFilter {
 //            log.info("Sibling class: {}", sibling.getClass().getName());
 //            log.info("Siblings of siblings size: {}", sibling.getSiblings().size());
 //        });
-        System.out.println("Null: " + (message.content() == null));
-        if(message.content() == null) return false;
+//        System.out.println("Null: " + (message.content() == null));
         return message.content().getString().contains("abc");
     }
 }

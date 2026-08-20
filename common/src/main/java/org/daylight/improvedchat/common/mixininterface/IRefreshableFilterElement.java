@@ -1,4 +1,4 @@
-package org.daylight.improvedchat.neoforge.mixininterface;
+package org.daylight.improvedchat.common.mixininterface;
 
 public interface IRefreshableFilterElement {
     void improvedChat$refreshTrimmedChat();

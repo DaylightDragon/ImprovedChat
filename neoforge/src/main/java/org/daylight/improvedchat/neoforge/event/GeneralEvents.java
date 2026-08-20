@@ -7,12 +7,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.neoforge.ImprovedChatNeoForge;
 import org.daylight.improvedchat.neoforge.ModCommands;
 import org.daylight.improvedchat.neoforge.ModKeybinds;
-import org.daylight.improvedchat.neoforge.data.MouseData;
+import org.daylight.improvedchat.common.data.MouseData;
 
-@EventBusSubscriber(modid = ImprovedChatNeoForge.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImprovedChatCommon.MODID, value = Dist.CLIENT)
 public class GeneralEvents {
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {

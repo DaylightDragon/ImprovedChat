@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import org.daylight.improvedchat.neoforge.mixininterface.IRefreshableFilterElement;
+import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
 
 public class ModCommands {
     public static LiteralArgumentBuilder<CommandSourceStack> register() {

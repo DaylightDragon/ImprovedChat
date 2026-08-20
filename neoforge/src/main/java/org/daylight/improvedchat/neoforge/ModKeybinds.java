@@ -9,30 +9,31 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import org.daylight.improvedchat.neoforge.data.MouseData;
-import org.daylight.improvedchat.neoforge.data.TemporaryData;
+import org.daylight.improvedchat.common.ImprovedChatCommon;
+import org.daylight.improvedchat.common.data.MouseData;
+import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.neoforge.mixin.ChatComponentAccessor;
-import org.daylight.improvedchat.neoforge.mixininterface.IGuiMessageLink;
+import org.daylight.improvedchat.common.mixininterface.IGuiMessageLink;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
 public class ModKeybinds {
-    public static final KeyMapping CHAT_PEEK_KEY = new KeyMapping("key." + ImprovedChatNeoForge.MODID + ".chat_peek",
+    public static final KeyMapping CHAT_PEEK_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".chat_peek",
             GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories." + ImprovedChatNeoForge.MODID);
+            "key.categories." + ImprovedChatCommon.MODID);
 
-    public static final KeyMapping TOGGLE_PREFIX_FEATURE = new KeyMapping("key." + ImprovedChatNeoForge.MODID + ".toggle_prefix",
+    public static final KeyMapping TOGGLE_PREFIX_FEATURE = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_prefix",
             GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories." + ImprovedChatNeoForge.MODID);
+            "key.categories." + ImprovedChatCommon.MODID);
 
-    public static final KeyMapping TOGGLE_CHAT_FILTER_KEY = new KeyMapping("key." + ImprovedChatNeoForge.MODID + ".toggle_chat_filter",
+    public static final KeyMapping TOGGLE_CHAT_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_chat_filter",
             GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories." + ImprovedChatNeoForge.MODID);
+            "key.categories." + ImprovedChatCommon.MODID);
 
-    public static final KeyMapping MESSAGE_ADD_FILTER_KEY = new KeyMapping("key." + ImprovedChatNeoForge.MODID + ".message_add_filter",
+    public static final KeyMapping MESSAGE_ADD_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".message_add_filter",
             GLFW.GLFW_KEY_UNKNOWN,
-            "key.categories." + ImprovedChatNeoForge.MODID);
+            "key.categories." + ImprovedChatCommon.MODID);
 
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(CHAT_PEEK_KEY);

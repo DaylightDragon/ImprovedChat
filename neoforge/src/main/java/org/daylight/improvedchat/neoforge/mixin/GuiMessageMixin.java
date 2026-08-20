@@ -1,8 +1,8 @@
 package org.daylight.improvedchat.neoforge.mixin;
 
 import net.minecraft.client.GuiMessage;
-import org.daylight.improvedchat.neoforge.filter.MessageFilter;
-import org.daylight.improvedchat.neoforge.mixininterface.IFilteredMessageHolder;
+import org.daylight.improvedchat.common.filter.MessageFilter;
+import org.daylight.improvedchat.common.mixininterface.IFilteredMessageHolder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -33,7 +33,7 @@ public class GuiMessageMixin implements IFilteredMessageHolder {
     public void improvedChat$refilter(boolean forceRefilter) {
         if(improvedChat$checked) return;
         boolean excluded = MessageFilter.shouldHideMessage((GuiMessage) (Object) this);
-        System.out.println("Excluded: " + excluded);
+//        System.out.println("Excluded: " + excluded);
         improvedChat$setExcludedByFilter(excluded);
         improvedChat$checked = true;
     }

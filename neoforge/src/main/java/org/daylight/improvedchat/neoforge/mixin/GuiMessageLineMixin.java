@@ -2,9 +2,9 @@ package org.daylight.improvedchat.neoforge.mixin;
 
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
-import org.daylight.improvedchat.neoforge.data.TemporaryData;
-import org.daylight.improvedchat.neoforge.mixininterface.IGuiMessageLink;
-import org.daylight.improvedchat.neoforge.util.TemporaryFlags;
+import org.daylight.improvedchat.common.data.TemporaryData;
+import org.daylight.improvedchat.common.mixininterface.IGuiMessageLink;
+import org.daylight.improvedchat.common.util.TemporaryFlags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;

@@ -4,8 +4,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import org.daylight.improvedchat.common.ImprovedChatCommon;
 
-@EventBusSubscriber(modid = ImprovedChatNeoForge.MODID)
+@EventBusSubscriber(modid = ImprovedChatCommon.MODID)
 public class  Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 

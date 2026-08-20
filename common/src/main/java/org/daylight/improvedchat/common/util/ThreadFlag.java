@@ -1,4 +1,4 @@
-package org.daylight.improvedchat.neoforge.util;
+package org.daylight.improvedchat.common.util;
 
 public final class ThreadFlag<T> {
     private final ThreadLocal<T> value = new ThreadLocal<>();

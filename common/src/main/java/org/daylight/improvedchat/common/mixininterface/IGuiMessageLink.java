@@ -1,4 +1,4 @@
-package org.daylight.improvedchat.neoforge.mixininterface;
+package org.daylight.improvedchat.common.mixininterface;
 
 import net.minecraft.client.GuiMessage;
 

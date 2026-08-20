@@ -1,4 +1,4 @@
-package org.daylight.improvedchat.neoforge.data;
+package org.daylight.improvedchat.common.data;
 
 public class MouseData {
     public static double MOUSE_X = 0;

@@ -1,7 +1,7 @@
 package org.daylight.improvedchat.neoforge.mixin;
 
 import net.minecraft.client.gui.Gui;
-import org.daylight.improvedchat.neoforge.util.TemporaryFlags;
+import org.daylight.improvedchat.common.util.TemporaryFlags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

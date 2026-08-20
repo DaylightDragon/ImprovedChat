@@ -6,15 +6,15 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.neoforge.event.ModBussEvents;
 import org.slf4j.Logger;
 
-@Mod(ImprovedChatNeoForge.MODID)
+@Mod(ImprovedChatCommon.MODID)
 public class ImprovedChatNeoForge {
-    public static final String MODID = "improvedchat";
     private static final Logger log = LogUtils.getLogger();
 
-    // The constructor for the mod class is the first code that is run when your mod is loaded.
+    // The constructor for the mod class is the first code thImprovedChatNeoForge.MODIDat is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public ImprovedChatNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
