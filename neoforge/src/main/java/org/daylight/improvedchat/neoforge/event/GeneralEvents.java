@@ -1,6 +1,7 @@
 package org.daylight.improvedchat.neoforge.event;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.teamresourceful.resourcefulconfig.api.client.ResourcefulConfigScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,4 +38,9 @@ public class GeneralEvents {
             ModKeybinds.checkRightClick();
         }
     }
+
+//    @SubscribeEvent
+//    public static void onRegisterConfigs(RegisterClientConfigGuiFactoriesEvent event) {
+//        event.register("your_mod_id", ResourcefulConfigScreen.getFactory("your_mod_id"));
+//    }
 }

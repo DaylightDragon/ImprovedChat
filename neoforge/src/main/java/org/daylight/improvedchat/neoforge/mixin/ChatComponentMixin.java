@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.util.Mth;
+import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.neoforge.Config;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
@@ -79,7 +80,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
             cancellable = true
     )
     private static void improvedChat$clearMessages(CallbackInfo ci) {
-        if(!Config.isNoChatClearFeatureEnabled()) return;
+        if(!ModConfig.DONT_CLEAR_CHAT_FEATURE_ENABLED) return;
         if(TemporaryFlags.DURING_DISCONNECT.isSet() && TemporaryFlags.DURING_DISCONNECT.get()) { // From Gui
             ci.cancel();
         }
@@ -104,7 +105,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
     )
     private void improvedChat$onAddingMessageToDisplayQueue(GuiMessage message, CallbackInfo ci) {
         TemporaryFlags.ADDING_MESSAGE_TO_QUEUE.set(message);
-        if(Config.isChatFilterEnabled()) {
+        if(ModConfig.CHAT_FILTER_FEATURE_ENABLED) {
             if ((Object) message instanceof IFilteredMessageHolder messageHolder) {
                 messageHolder.improvedChat$refilter();
                 if (messageHolder.improvedChat$isExcludedByFilter()) {

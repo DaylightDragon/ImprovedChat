@@ -1,6 +1,7 @@
 package org.daylight.improvedchat.neoforge.mixin;
 
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.neoforge.Config;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientPacketListenerMixin {
     @ModifyArg(method = "sendChat", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ServerboundChatPacket;<init>(Ljava/lang/String;Ljava/time/Instant;JLnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/network/chat/LastSeenMessages$Update;)V"), index = 0)
     private String improvedChat$modifyChatMessage(String originalMessage) {
-        if(Config.isPrefixFeatureEnabled()) return Config.getPrefixText() + originalMessage;
+        if(ModConfig.PREFIX_FEATURE_ENABLED) return ModConfig.PREFIX_USER_SET_TEXT + originalMessage;
         else return originalMessage;
     }
 
@@ -26,10 +27,10 @@ public abstract class ClientPacketListenerMixin {
             cancellable = true
     )
     private void improvedChat$sendChat(String string, CallbackInfo ci) {
-        if(Config.isPrefixFeatureEnabled() && !Config.getPrefixText().isEmpty()) {
-            if(Config.getPrefixText().charAt(0) == '/') {
+        if(ModConfig.PREFIX_FEATURE_ENABLED && !ModConfig.PREFIX_USER_SET_TEXT.isEmpty()) {
+            if(ModConfig.PREFIX_USER_SET_TEXT.charAt(0) == '/') {
                 ci.cancel();
-                sendCommand(Config.getPrefixText().substring(1) + string);
+                sendCommand(ModConfig.PREFIX_USER_SET_TEXT.substring(1) + string);
             }
         }
     }

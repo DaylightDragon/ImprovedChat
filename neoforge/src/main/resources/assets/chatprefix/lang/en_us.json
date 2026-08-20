@@ -1,4 +1,7 @@
 {
+  "improvedchat.config.feature.prefix.name": "Enable prefixes for sent messages",
+  "improvedchat.config.feature.dontclearchat.name": "Enable prefixes for sent messages",
+
   "key.categories.chatimprovements": "Chat Prefix",
   "key.improvedchat.toggle_prefix": "Toggle Message Prefix",
 
