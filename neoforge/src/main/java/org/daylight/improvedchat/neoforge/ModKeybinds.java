@@ -22,26 +22,11 @@ import org.lwjgl.glfw.GLFW;
 import java.util.List;
 
 public class ModKeybinds {
-//    public static final KeyMapping CHAT_PEEK_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".chat_peek",
-//            GLFW.GLFW_KEY_UNKNOWN,
-//            "key.categories." + ImprovedChatCommon.MODID);
-
-//    public static final KeyMapping TOGGLE_PREFIX_FEATURE = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_prefix",
-//            GLFW.GLFW_KEY_UNKNOWN,
-//            "key.categories." + ImprovedChatCommon.MODID);
-//
-//    public static final KeyMapping TOGGLE_CHAT_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".toggle_chat_filter",
-//            GLFW.GLFW_KEY_UNKNOWN,
-//            "key.categories." + ImprovedChatCommon.MODID);
-
     public static final KeyMapping MESSAGE_ADD_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".message_add_filter",
             GLFW.GLFW_KEY_UNKNOWN,
             "key.categories." + ImprovedChatCommon.MODID);
 
     public static void register(RegisterKeyMappingsEvent event) {
-//        event.register(CHAT_PEEK_KEY);
-//        event.register(TOGGLE_CHAT_FILTER_KEY);
-//        event.register(TOGGLE_PREFIX_FEATURE);
         event.register(MESSAGE_ADD_FILTER_KEY);
     }
 
@@ -52,22 +37,6 @@ public class ModKeybinds {
     private static void onKeyInput(InputEvent.Key event) {
         ModKeybindListeners.CHAT_PREFIX_SWITCH_LISTENER.onRawKeyInput(event.getAction(), event.getKey());
         ModKeybindListeners.CHAT_FILTER_SWITCH_LISTENER.onRawKeyInput(event.getAction(), event.getKey());
-
-//        if(TOGGLE_PREFIX_FEATURE.consumeClick()) {
-//            ModCommands.toggleChatPrefix();
-//        }
-//        if(TOGGLE_CHAT_FILTER_KEY.consumeClick()) {
-//            ModCommands.toggleChatFilter();
-//        }
-
-//        if(MESSAGE_ADD_FILTER_KEY.getKey().getValue() == event.getKey()) {
-//            if(Minecraft.getInstance().screen instanceof ChatScreen) {
-//                openSelectedMessageFilterMenu();
-//            }
-//        }
-//        if(MESSAGE_ADD_FILTER_KEY.consumeClick()) {
-//            openSelectedMessageFilterMenu();
-//        }
     }
 
     public static void onClientTick(ClientTickEvent event) {
