@@ -1,0 +1,18 @@
+{
+  "key.categories.chatimprovements": "Chat Prefix",
+  "key.improvedchat.toggle_prefix": "Toggle Message Prefix",
+
+  "commands.improvedchat.chatprefixfeature.enabled": "§a§lEnabled§r message prefixes",
+  "commands.improvedchat.chatprefixfeature.disabled": "§c§lDisabled§r message prefixes",
+  "commands.improvedchat.dontclearchat.enabled": "§a§lEnabled§r preventing chat clearing",
+  "commands.improvedchat.dontclearchat.disabled": "§c§lDisabled§r preventing chat clearing",
+  "commands.improvedchat.chatfilterfeature.enabled": "§a§lEnabled§r chat filter",
+  "commands.improvedchat.chatfilterfeature.disabled": "§c§lDisabled§r chat filter",
+
+  "commands.improvedchat.chatprefixfeature.set_value": "Successfully changed the prefix",
+  "commands.improvedchat.chatprefixfeature.info.mod_state": "----- Mod State -----",
+  "commands.improvedchat.chatprefixfeature.info.feature_state": "Outcoming chat prefixes: ",
+  "commands.improvedchat.chatprefixfeature.info.feature_text": "Text: %s",
+  "commands.improvedchat.chatprefixfeature.info.enabled": "Enabled",
+  "commands.improvedchat.chatprefixfeature.info.disabled": "Disabled"
+}

@@ -3,6 +3,11 @@ pluginManagement {
         maven { url = 'https://maven.fabricmc.net/' }
         maven { url = 'https://maven.architectury.dev/' }
         maven { url = 'https://files.minecraftforge.net/maven/' }
+        maven {
+            // Location of the maven that hosts Team Resourceful's jars.
+            name = "Team Resourceful Maven"
+            url = "https://maven.teamresourceful.com/repository/maven-public/"
+        }
         gradlePluginPortal()
     }
 }

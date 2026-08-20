@@ -1,0 +1,18 @@
+{
+  "key.categories.improvedchat": "Chat Prefix",
+  "key.improvedchat.toggle_prefix": "Переключить состояние префикса сообщений",
+
+  "commands.improvedchat.chatprefixfeature.enabled": "Отправка префиксов сообщений §a§lВключена§r",
+  "commands.improvedchat.chatprefixfeature.disabled": "Отправка префиксов сообщений §c§lОтключена§r",
+  "commands.improvedchat.dontclearchat.enabled": "Предотвращение очистки чата §a§lВключено§r",
+  "commands.improvedchat.dontclearchat.disabled": "Предотвращение очистки чата §a§lОтключено§r",
+  "commands.improvedchat.chatfilterfeature.enabled": "Фильтр чата §a§lВключён§r",
+  "commands.improvedchat.chatfilterfeature.disabled": "Фильтр чата §a§lОтключён§r",
+
+  "commands.improvedchat.chatprefixfeature.set_value": "Успешно установлен новый префикс",
+  "commands.improvedchat.chatprefixfeature.info.mod_state": "----- Состояние Мода: -----",
+  "commands.improvedchat.chatprefixfeature.info.feature_state": "Префикс исходящих сообщений: ",
+  "commands.improvedchat.chatprefixfeature.info.feature_text": "Текст: %s",
+  "commands.improvedchat.chatprefixfeature.info.enabled": "Вкл",
+  "commands.improvedchat.chatprefixfeature.info.disabled": "Выкл"
+}
