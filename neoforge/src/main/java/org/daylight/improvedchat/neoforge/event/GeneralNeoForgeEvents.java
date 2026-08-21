@@ -1,7 +1,6 @@
 package org.daylight.improvedchat.neoforge.event;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.teamresourceful.resourcefulconfig.api.client.ResourcefulConfigScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -9,21 +8,20 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
-import org.daylight.improvedchat.neoforge.ImprovedChatNeoForge;
-import org.daylight.improvedchat.neoforge.ModCommands;
-import org.daylight.improvedchat.neoforge.ModKeybinds;
+import org.daylight.improvedchat.neoforge.NeoForgeCommands;
+import org.daylight.improvedchat.neoforge.NeoForgeKeybinds;
 import org.daylight.improvedchat.common.data.MouseData;
 
 @EventBusSubscriber(modid = ImprovedChatCommon.MODID, value = Dist.CLIENT)
-public class GeneralEvents {
+public class GeneralNeoForgeEvents {
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(ModCommands.register());
+        event.getDispatcher().register(NeoForgeCommands.register());
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
-        ModKeybinds.onClientTick(event);
+        NeoForgeKeybinds.onClientTick(event);
     }
 
     @SubscribeEvent
@@ -35,7 +33,7 @@ public class GeneralEvents {
     @SubscribeEvent
     public static void onMousePress(ScreenEvent.MouseButtonPressed.Pre event) {
         if(event.getButton() == InputConstants.MOUSE_BUTTON_RIGHT) {
-            ModKeybinds.checkRightClick();
+            NeoForgeKeybinds.checkRightClick();
         }
     }
 

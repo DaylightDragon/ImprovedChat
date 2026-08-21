@@ -17,11 +17,12 @@ import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.mixin.ChatComponentAccessor;
 import org.daylight.improvedchat.common.mixininterface.IGuiMessageLink;
+import org.daylight.improvedchat.common.util.InputBasedHotkeyListener;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
-public class ModKeybinds {
+public class NeoForgeKeybinds {
     public static final KeyMapping MESSAGE_ADD_FILTER_KEY = new KeyMapping("key." + ImprovedChatCommon.MODID + ".message_add_filter",
             GLFW.GLFW_KEY_UNKNOWN,
             "key.categories." + ImprovedChatCommon.MODID);
@@ -31,7 +32,22 @@ public class ModKeybinds {
     }
 
     public static void init() {
-        NeoForge.EVENT_BUS.addListener(ModKeybinds::onKeyInput);
+        NeoForge.EVENT_BUS.addListener(NeoForgeKeybinds::onKeyInput);
+        initCustomKeybinds();
+    }
+
+    private static void initCustomKeybinds() {
+        ModKeybindListeners.CHAT_PREFIX_SWITCH_LISTENER = new InputBasedHotkeyListener(
+                () -> ModConfig.PREFIX_FEATURE_SWITCH_KEY,
+                ModKeybindListeners::toggleChatPrefix,
+                ModKeybindListeners.DEFAULT_VALIDATOR
+        );
+
+        ModKeybindListeners.CHAT_FILTER_SWITCH_LISTENER = new InputBasedHotkeyListener(
+                () -> ModConfig.CHAT_FILTER_SWITCH_KEY,
+                ModKeybindListeners::toggleChatFilter,
+                ModKeybindListeners.DEFAULT_VALIDATOR
+        );
     }
 
     private static void onKeyInput(InputEvent.Key event) {
@@ -80,7 +96,7 @@ public class ModKeybinds {
 //            }
             if((Object) line instanceof IGuiMessageLink guiMessageLink && guiMessageLink.improvedChat$getMessage() != null) {
                 GuiMessage message = guiMessageLink.improvedChat$getMessage();
-                System.out.println(message.content().getString());
+//                System.out.println(message.content().getString());
 
                 TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE = true;
                 TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE = message;

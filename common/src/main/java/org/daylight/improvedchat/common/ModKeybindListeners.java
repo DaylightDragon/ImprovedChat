@@ -7,27 +7,20 @@ import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
 import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
-import org.daylight.improvedchat.common.util.ConfigurableHotkeyListener;
+import org.daylight.improvedchat.common.util.IHotkeyListener;
+import org.daylight.improvedchat.common.util.InputBasedHotkeyListener;
 
 import java.util.function.Supplier;
 
 public class ModKeybindListeners {
-    private static final Supplier<Boolean> DEFAULT_VALIDATOR = () ->
-            !(Minecraft.getInstance().screen instanceof ConfigScreen)
-            && !(Minecraft.getInstance().screen instanceof ConfigsScreen)
-            && !(Minecraft.getInstance().screen instanceof KeyBindsScreen);
+    public static final Supplier<Boolean> DEFAULT_VALIDATOR = () -> Minecraft.getInstance().screen == null;
+//            !(Minecraft.getInstance().screen instanceof ConfigScreen)
+//            && !(Minecraft.getInstance().screen instanceof ConfigsScreen)
+//            && !(Minecraft.getInstance().screen instanceof KeyBindsScreen);
 
-    public static final ConfigurableHotkeyListener CHAT_PREFIX_SWITCH_LISTENER = new ConfigurableHotkeyListener(
-            () -> ModConfig.PREFIX_FEATURE_SWITCH_KEY,
-            ModKeybindListeners::toggleChatPrefix,
-            DEFAULT_VALIDATOR
-    );
+    public static IHotkeyListener CHAT_PREFIX_SWITCH_LISTENER;
 
-    public static final ConfigurableHotkeyListener CHAT_FILTER_SWITCH_LISTENER = new ConfigurableHotkeyListener(
-            () -> ModConfig.CHAT_FILTER_SWITCH_KEY,
-            ModKeybindListeners::toggleChatFilter,
-            DEFAULT_VALIDATOR
-    );
+    public static IHotkeyListener CHAT_FILTER_SWITCH_LISTENER;
 
     public static void toggleChatPrefix() {
         ModConfig.PREFIX_FEATURE_ENABLED = !ModConfig.PREFIX_FEATURE_ENABLED;

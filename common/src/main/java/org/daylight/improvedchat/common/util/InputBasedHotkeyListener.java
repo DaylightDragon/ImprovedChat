@@ -7,22 +7,25 @@ import java.util.Objects;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
-public final class ConfigurableHotkeyListener {
+public final class InputBasedHotkeyListener implements IHotkeyListener {
     private final IntSupplier keyCodeGetter;
     private final Runnable onPressAction; // Срабатывает ОДИН РАЗ при физическом нажатии (debounced)
     private final Supplier<Boolean> contextValidator;
 
     private boolean isPhysicallyDown = false;
 
-    public ConfigurableHotkeyListener(IntSupplier keyCodeGetter, Runnable onPressAction) {
+    public InputBasedHotkeyListener(IntSupplier keyCodeGetter, Runnable onPressAction) {
         this(keyCodeGetter, onPressAction, () -> true);
     }
 
-    public ConfigurableHotkeyListener(IntSupplier keyCodeGetter, Runnable onPressAction, Supplier<Boolean> contextValidator) {
+    public InputBasedHotkeyListener(IntSupplier keyCodeGetter, Runnable onPressAction, Supplier<Boolean> contextValidator) {
         this.keyCodeGetter = Objects.requireNonNull(keyCodeGetter);
         this.onPressAction = Objects.requireNonNull(onPressAction);
         this.contextValidator = Objects.requireNonNull(contextValidator);
     }
+
+    @Override
+    public void tick() {}
 
     public void onRawKeyInput(int action, int key) {
         if (!contextValidator.get()) return;

@@ -11,15 +11,15 @@
     "homepage": "https://fabricmc.net/",
     "sources": "https://github.com/FabricMC/fabric-example-mod"
   },
-  "license": "CC0-1.0",
+  "license": "MIT",
   "icon": "assets/improvedchat/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "org.daylight.fabric.ExampleModFabric"
+      "org.daylight.fabric.ImprovedChatFabric"
     ],
     "client": [
-      "org.daylight.fabric.client.ExampleModFabricClient"
+      "org.daylight.fabric.client.ImprovedChatFabricClient"
     ]
   },
   "mixins": [
@@ -32,6 +32,5 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "another-mod": "*"
   }
 }

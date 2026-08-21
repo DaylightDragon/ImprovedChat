@@ -7,7 +7,7 @@ import com.teamresourceful.resourcefulconfig.api.types.options.EntryType;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.lwjgl.glfw.GLFW;
 
-@Config(value = "settings")
+@Config(value = "improved_chat_settings")
 public class ModConfig {
     @ConfigOption.Separator(value = "General", description = "General features and options")
 

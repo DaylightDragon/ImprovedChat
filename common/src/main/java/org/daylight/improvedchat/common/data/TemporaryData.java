@@ -3,6 +3,8 @@ package org.daylight.improvedchat.common.data;
 import net.minecraft.client.GuiMessage;
 
 public class TemporaryData {
+    public static boolean SHOULD_OPEN_CONFIG = false;
+
     public static boolean CHAT_PEEK_ACTIVE = false;
     public static boolean MESSAGE_OPTIONS_MENU_ACTIVE = false;
 

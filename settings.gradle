@@ -12,7 +12,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'chattweaks'
+rootProject.name = 'improvedchat'
 
 include 'common'
 include 'fabric'
