@@ -42,4 +42,13 @@ public interface ChatComponentAccessor {
 
     @Invoker("getLineHeight")
     int improvedChat$getLineHeight();
+
+    @Accessor("chatScrollbarPos")
+    int improvedChat$getChatScrollbarPos();
+
+    @Invoker("getLinesPerPage")
+    int improvedChat$getLinesPerPage();
+
+    @Invoker("isChatFocused")
+    boolean improvedChat$isChatFocused();
 }

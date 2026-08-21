@@ -5,7 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.daylight.improvedchat.common.ModResources;
 import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
@@ -23,7 +25,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Mixin(ChatComponent.class)
 public abstract class ChatComponentMixin implements IRefreshableFilterElement {
@@ -182,56 +186,145 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
     @Unique
     private static final int MESSAGE_OPTIONS_LEFT_OFFSET = (int) (0.5 * MESSAGE_OPTIONS_WIDTH);
 
+    @Unique
+    private static final Map<Integer, ElementRect> improvedChat$BUTTON_BOUNDS_CACHE = new HashMap<>();
+
     @Inject(
             method = "render",
             at = @At("TAIL")
     )
+    @Unique
     private void improvedChat$afterRender(GuiGraphics guiGraphics, int tickCount, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
-        if(!TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE) return;
+        if (!TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE) return;
         if (!(Minecraft.getInstance().screen instanceof ChatScreen)) return;
         ChatComponent chat = Minecraft.getInstance().gui.getChat();
 
-        if(chat instanceof ChatComponentAccessor chatComponentAccessor) {
+        if (chat instanceof ChatComponentAccessor chatComponentAccessor) {
             if (chatComponentAccessor.improvedChat$isChatHidden()) return;
 
             guiGraphics.pose().pushPose();
             guiGraphics.pose().setIdentity();
 
             try {
-                // 1. Находим Y-координату верхней грани текста нажатого сообщения
-                double textTopY = improvedChat$getMessageBoundsOnScreen(TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM).y1();
+                // Параметры меню
+                final int MENU_PADDING = 3; // Отступ от края меню до кнопок
+                final int MENU_BORDER = 1; // Толщина обводки
+                final int ELEMENT_GAP = 2; // Отступ между кнопками
+                final int ELEMENT_SIZE = MESSAGE_OPTIONS_ELEMENT_WIDTH;
 
-                // 2. Рассчитываем позицию меню относительно КЛИКА, но используя TOP текста
+                // Общая ширина меню = padding*2 + (element_size * count) + (gap * (count-1)) + border*2
+                int menuWidth = MENU_PADDING * 2 + (ELEMENT_SIZE * MESSAGE_OPTIONS_ELEMENTS_COUNT) + (ELEMENT_GAP * (MESSAGE_OPTIONS_ELEMENTS_COUNT - 1)) + MENU_BORDER * 2;
+                int menuHeight = MENU_PADDING * 2 + ELEMENT_SIZE + MENU_BORDER * 2;
+
+                // 1. Находим Y-координату верхней грани текста нажатого сообщения
+                ElementRect messageBounds = improvedChat$getMessageBoundsOnScreen(TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM);
+                if (messageBounds == null) return;
+
+                double textTopY = messageBounds.y1();
+
+                // 2. Рассчитываем позицию меню
                 MenuRect bounds = improvedChat$calculateContextMenuBounds(
                         (int) MouseData.MOUSE_X,
                         (int) MouseData.MOUSE_Y,
-                        MESSAGE_OPTIONS_WIDTH,
-                        MESSAGE_OPTIONS_ELEMENT_HEIGHT,
+                        menuWidth,
+                        menuHeight,
                         MESSAGE_OPTIONS_LEFT_OFFSET,
                         TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM,
                         (int) textTopY
                 );
 
-                // 3. Рисуем фон менюшки
+                // 3. Рисуем фон менюшки (с учетом обводки)
+                int menuX = bounds.x();
+                int menuY = bounds.y();
+
+                // Фон меню
                 guiGraphics.fill(
-                        bounds.x(),
-                        bounds.y(),
-                        bounds.x() + bounds.width(),
-                        bounds.y() + bounds.height(),
-                        0x88FFFFFF
+                        menuX + MENU_BORDER,
+                        menuY + MENU_BORDER,
+                        menuX + menuWidth - MENU_BORDER,
+                        menuY + menuHeight - MENU_BORDER,
+                        0xFF333333
                 );
 
-                // TODO: Здесь теперь можно рисовать сами кнопки кнопок (AbstractButton),
-                // начиная с позиции (bounds.x(), bounds.y())
+                // Обводка (рисуем 4 прямоугольника по краям)
+                int borderColor = 0xFF555555;
+                // Верхняя
+                guiGraphics.fill(menuX, menuY, menuX + menuWidth, menuY + MENU_BORDER, borderColor);
+                // Нижняя
+                guiGraphics.fill(menuX, menuY + menuHeight - MENU_BORDER, menuX + menuWidth, menuY + menuHeight, borderColor);
+                // Левая
+                guiGraphics.fill(menuX, menuY, menuX + MENU_BORDER, menuY + menuHeight, borderColor);
+                // Правая
+                guiGraphics.fill(menuX + menuWidth - MENU_BORDER, menuY, menuX + menuWidth, menuY + menuHeight, borderColor);
+
+                // 4. Рисуем кнопки с отступами
+                int buttonStartX = menuX + MENU_BORDER + MENU_PADDING;
+                int buttonY = menuY + MENU_BORDER + MENU_PADDING;
+
+                // Очищаем кэш перед обновлением
+                improvedChat$BUTTON_BOUNDS_CACHE.clear();
+
+                // Рисуем каждую кнопку
+                for (int i = 0; i < MESSAGE_OPTIONS_ELEMENTS_COUNT; i++) {
+                    int buttonX = buttonStartX + i * (ELEMENT_SIZE + ELEMENT_GAP);
+
+                    // Сохраняем bounding box кнопки в кэш
+                    ElementRect buttonBounds = new ElementRect(
+                            buttonX,
+                            buttonY,
+                            buttonX + ELEMENT_SIZE,
+                            buttonY + ELEMENT_SIZE
+                    );
+                    improvedChat$BUTTON_BOUNDS_CACHE.put(i, buttonBounds);
+
+                    // Выбираем иконку
+                    ResourceLocation icon = (i == 0) ? ModResources.COPY_ICON : ModResources.FILTER_ADD_ICON;
+
+                    // Центрируем иконку в кнопке (иконка 8x8, кнопка 10x10)
+                    int iconSize = 8;
+                    int iconX = buttonX + (ELEMENT_SIZE - iconSize) / 2;
+                    int iconY = buttonY + (ELEMENT_SIZE - iconSize) / 2;
+
+                    // Рисуем иконку с помощью blit (не blitSprite!)
+                    guiGraphics.blit(
+                            icon,
+                            iconX, iconY,
+                            50, // blitOffset - поверх фона
+                            0, 0, // uOffset, vOffset
+                            iconSize, iconSize, // width, height
+                            iconSize, iconSize  // textureWidth, textureHeight
+                    );
+
+                    // Подсветка при наведении
+                    if (isMouseOverButton(buttonBounds, mouseX, mouseY)) {
+                        int hoverExtension = 1;
+                        guiGraphics.fill(
+                                buttonX - hoverExtension,
+                                buttonY - hoverExtension,
+                                buttonX + ELEMENT_SIZE + hoverExtension,
+                                buttonY + ELEMENT_SIZE + hoverExtension,
+                                0x40FFFFFF
+                        );
+                    }
+                }
 
             } finally {
                 guiGraphics.pose().popPose();
             }
-
-//            guiGraphics.fill((int) messageBounds.x1(), (int) messageBounds.y1(), (int) messageBounds.x2(), (int) messageBounds.y2(), 0x88FF0000);
-
-//            renderSomethingAboveLine(guiGraphics, tickCount, TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM, getLineHeight() + 2);
         }
+    }
+
+    // Метод для проверки наведения на кнопку
+    @Unique
+    private boolean isMouseOverButton(ElementRect buttonBounds, int mouseX, int mouseY) {
+        return mouseX >= buttonBounds.x1() && mouseX <= buttonBounds.x2() &&
+                mouseY >= buttonBounds.y1() && mouseY <= buttonBounds.y2();
+    }
+
+    // Метод для получения bounding box кнопки по индексу (для кликов)
+    @Unique
+    public ElementRect improvedChat$getButtonBounds(int buttonIndex) {
+        return improvedChat$BUTTON_BOUNDS_CACHE.get(buttonIndex);
     }
 
     //TODO determine real screen clamped y position and that doesn't cover the message

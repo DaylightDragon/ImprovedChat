@@ -5,10 +5,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.common.config.ConfigRefresher;
+import org.daylight.improvedchat.common.util.stash.MessageContextMenuTools;
 import org.daylight.improvedchat.neoforge.NeoForgeCommands;
 import org.daylight.improvedchat.neoforge.NeoForgeKeybinds;
 import org.daylight.improvedchat.common.data.MouseData;
@@ -27,13 +29,11 @@ public class GeneralNeoForgeEvents {
     }
 
     @SubscribeEvent
-    public static void onMouseMove(ScreenEvent.MouseDragged.Pre event) {
+    public static void onMousePress(ScreenEvent.MouseButtonPressed.Pre event) {
         MouseData.MOUSE_X = event.getMouseX();
         MouseData.MOUSE_Y = event.getMouseY();
-    }
 
-    @SubscribeEvent
-    public static void onMousePress(ScreenEvent.MouseButtonPressed.Pre event) {
+        MessageContextMenuTools.clearMenuData();
         if(event.getButton() == InputConstants.MOUSE_BUTTON_RIGHT) {
             NeoForgeKeybinds.checkRightClick();
         }

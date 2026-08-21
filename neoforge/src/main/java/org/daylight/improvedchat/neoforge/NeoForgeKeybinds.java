@@ -18,6 +18,7 @@ import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.mixin.ChatComponentAccessor;
 import org.daylight.improvedchat.common.mixininterface.IGuiMessageLink;
 import org.daylight.improvedchat.common.util.InputBasedHotkeyListener;
+import org.daylight.improvedchat.common.util.stash.MessageContextMenuTools;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -65,44 +66,89 @@ public class NeoForgeKeybinds {
             openSelectedMessageFilterMenu();
         }
 
-        // cleanup, in tick so less platform dependent events are used
+        // clearing context menu data on closing chat (less events used here)
         if(TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE && !(Minecraft.getInstance().screen instanceof ChatScreen)) {
-            TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE = false;
-            TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE = null;
-            TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM = -1;
-            TemporaryData.MESSAGE_OPTIONS_INITIATION_X_POS = -1;
+            MessageContextMenuTools.clearMenuData();
         }
     }
 
-    public static void checkRightClick() { //TODO better detection
+    public static void checkRightClick() {
         if (!(Minecraft.getInstance().screen instanceof ChatScreen)) return;
         ChatComponent chat = Minecraft.getInstance().gui.getChat();
 
-        if(chat instanceof ChatComponentAccessor chatComponentAccessor) {
-            if(chatComponentAccessor.improvedChat$isChatHidden()) return;
-            if(chatComponentAccessor.improvedChat$screenToChatX(MouseData.MOUSE_X) >= chatComponentAccessor.improvedChat$getWidth() / chatComponentAccessor.improvedChat$getScale()) return;
+        if (!(chat instanceof ChatComponentAccessor chatComponentAccessor)) return;
+        if (chatComponentAccessor.improvedChat$isChatHidden()) return;
 
-            int lineNumber = chatComponentAccessor.improvedChat$getMessageLineIndexAt(
-                    chatComponentAccessor.improvedChat$screenToChatX(MouseData.MOUSE_X),
-                    chatComponentAccessor.improvedChat$screenToChatY(MouseData.MOUSE_Y)
-            );
+        // Получаем координаты мыши в scaled space (уже в GUI координатах)
+        double mouseX = MouseData.MOUSE_X;
+        double mouseY = MouseData.MOUSE_Y;
 
-            List<GuiMessage.Line> trimmedMessages = chatComponentAccessor.improvedChat$getTrimmedMessages();
-            if(lineNumber < 0 || lineNumber >= trimmedMessages.size()) return;
+        // Преобразуем в координаты чата
+        double chatX = chatComponentAccessor.improvedChat$screenToChatX(mouseX);
+        double chatY = chatComponentAccessor.improvedChat$screenToChatY(mouseY);
 
-            GuiMessage.Line line = trimmedMessages.get(lineNumber);
-//            if(line.content() != null && Minecraft.getInstance().player != null) {
-//                Minecraft.getInstance().player.displayClientMessage(Component.literal(line.content().toString()), true);
-//            }
-            if((Object) line instanceof IGuiMessageLink guiMessageLink && guiMessageLink.improvedChat$getMessage() != null) {
-                GuiMessage message = guiMessageLink.improvedChat$getMessage();
-//                System.out.println(message.content().getString());
+        // Проверяем находится ли клик в пределах ширины чата
+        double scale = chatComponentAccessor.improvedChat$getScale();
+        double chatWidth = chatComponentAccessor.improvedChat$getWidth() / scale;
 
-                TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE = true;
-                TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE = message;
-                TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM = lineNumber;
-                TemporaryData.MESSAGE_OPTIONS_INITIATION_X_POS = MouseData.MOUSE_X; //chatComponentAccessor.improvedChat$screenToChatX();
-//                TemporaryData.MESSAGE_OPTIONS_Y_POS = ;
+        // Отладка
+//        System.out.println("Mouse: " + MouseData.MOUSE_X + ", " + MouseData.MOUSE_Y);
+//        System.out.println("Chat X: " + chatComponentAccessor.improvedChat$screenToChatX(MouseData.MOUSE_X));
+//        System.out.println("Chat Y: " + chatComponentAccessor.improvedChat$screenToChatY(MouseData.MOUSE_Y));
+//        System.out.println("Chat Width: " + chatComponentAccessor.improvedChat$getWidth() / chatComponentAccessor.improvedChat$getScale());
+
+        // Оригинальная проверка из getMessageLineIndexAt
+        if (chatX < -4.0F || chatX > Math.floor(chatWidth)) {
+            return;
+        }
+
+        // Временное "включение фокуса" для проверки (обходной путь)
+        // Можно добавить метод в аксессор для временного игнорирования isChatFocused()
+        if (!chatComponentAccessor.improvedChat$isChatFocused()) {
+            // Если чат не в фокусе, но клик в области чата, всё равно проверяем вручную
+            int linesPerPage = chatComponentAccessor.improvedChat$getLinesPerPage();
+            int trimmedSize = chatComponentAccessor.improvedChat$getTrimmedMessages().size();
+            int maxLines = Math.min(linesPerPage, trimmedSize);
+
+            if (chatY >= 0.0F && chatY < maxLines) {
+                int lineNumber = (int) Math.floor(chatY + chatComponentAccessor.improvedChat$getChatScrollbarPos());
+
+                if (lineNumber >= 0 && lineNumber < trimmedSize) {
+                    List<GuiMessage.Line> trimmedMessages = chatComponentAccessor.improvedChat$getTrimmedMessages();
+                    GuiMessage.Line line = trimmedMessages.get(lineNumber);
+
+                    if ((Object) line instanceof IGuiMessageLink guiMessageLink &&
+                            guiMessageLink.improvedChat$getMessage() != null) {
+
+                        GuiMessage message = guiMessageLink.improvedChat$getMessage();
+
+                        TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE = true;
+                        TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE = message;
+                        TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM = lineNumber;
+                        TemporaryData.MESSAGE_OPTIONS_INITIATION_X_POS = mouseX;
+//                        TemporaryData.MESSAGE_OPTIONS_INITIATION_Y_POS = mouseY;
+                    }
+                }
+            }
+        } else {
+            // Оригинальный путь, если чат в фокусе
+            int lineNumber = chatComponentAccessor.improvedChat$getMessageLineIndexAt(chatX, chatY);
+
+            if (lineNumber >= 0 && lineNumber < chatComponentAccessor.improvedChat$getTrimmedMessages().size()) {
+                List<GuiMessage.Line> trimmedMessages = chatComponentAccessor.improvedChat$getTrimmedMessages();
+                GuiMessage.Line line = trimmedMessages.get(lineNumber);
+
+                if ((Object) line instanceof IGuiMessageLink guiMessageLink &&
+                        guiMessageLink.improvedChat$getMessage() != null) {
+
+                    GuiMessage message = guiMessageLink.improvedChat$getMessage();
+
+                    TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE = true;
+                    TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE = message;
+                    TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM = lineNumber;
+                    TemporaryData.MESSAGE_OPTIONS_INITIATION_X_POS = mouseX;
+//                    TemporaryData.MESSAGE_OPTIONS_INITIATION_Y_POS = mouseY;
+                }
             }
         }
     }

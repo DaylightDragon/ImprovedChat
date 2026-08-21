@@ -51,6 +51,14 @@ processResources {
     }
 }
 
+loom {
+    runs {
+        client {
+            programArgs '--width', '1920', '--height', '1080', '--fullscreen', 'false'
+        }
+    }
+}
+
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'

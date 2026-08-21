@@ -12,6 +12,7 @@ import org.daylight.improvedchat.common.config.ConfigRefresher;
 import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
+import org.daylight.improvedchat.common.util.stash.MessageContextMenuTools;
 
 public class GeneralFabricEvents {
     public static void init() {
@@ -27,6 +28,7 @@ public class GeneralFabricEvents {
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             ScreenMouseEvents.beforeMouseClick(screen).register((screen1, mouseX, mouseY, button) -> {
+                MessageContextMenuTools.clearMenuData();
                 if(button == InputConstants.MOUSE_BUTTON_RIGHT) {
                     FabricKeybinds.checkRightClick();
                 }
