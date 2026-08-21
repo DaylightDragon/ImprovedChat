@@ -7,8 +7,7 @@
   "improvedchat.config.feature.key.switch.chatfilter.name": "Chat filters switch key",
   "improvedchat.config.feature.key.switch.chatprefix.name": "Chat prefixes switch key",
 
-  "key.categories.chatimprovements": "Chat Prefix",
-  "key.improvedchat.toggle_prefix": "Toggle Message Prefix",
+  "key.categories.improvedchat": "Chat Prefix",
 
   "commands.improvedchat.chatprefixfeature.enabled": "§a§lEnabled§r message prefixes",
   "commands.improvedchat.chatprefixfeature.disabled": "§c§lDisabled§r message prefixes",

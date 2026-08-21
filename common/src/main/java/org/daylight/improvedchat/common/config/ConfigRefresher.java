@@ -1,6 +1,9 @@
 package org.daylight.improvedchat.common.config;
 
+import com.teamresourceful.resourcefulconfig.client.ConfigScreen;
 import net.minecraft.client.Minecraft;
+import org.daylight.improvedchat.common.ImprovedChatCommon;
+import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
 
 public class ConfigRefresher {
@@ -10,5 +13,20 @@ public class ConfigRefresher {
                 refreshableFilterElement.improvedChat$refreshTrimmedChat();
             }
         }
+    }
+
+    public static void checkNeedToOpenConfig() {
+        if(!TemporaryData.SHOULD_OPEN_CONFIG) return;
+        TemporaryData.SHOULD_OPEN_CONFIG = false;
+
+        boolean oldFilterEnabledSetting = ModConfig.CHAT_FILTER_FEATURE_ENABLED;
+
+        Minecraft.getInstance().setScreen(new ConfigScreen(Minecraft.getInstance().screen, ImprovedChatCommon.CONFIGURATOR.getConfig(ModConfig.class)) {
+            @Override
+            public void onClose() {
+                super.onClose();
+                ConfigRefresher.refreshFilter(oldFilterEnabledSetting);
+            }
+        });
     }
 }

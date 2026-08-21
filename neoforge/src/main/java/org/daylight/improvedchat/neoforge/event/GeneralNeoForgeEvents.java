@@ -8,6 +8,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
+import org.daylight.improvedchat.common.config.ConfigRefresher;
 import org.daylight.improvedchat.neoforge.NeoForgeCommands;
 import org.daylight.improvedchat.neoforge.NeoForgeKeybinds;
 import org.daylight.improvedchat.common.data.MouseData;
@@ -22,6 +23,7 @@ public class GeneralNeoForgeEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
         NeoForgeKeybinds.onClientTick(event);
+        ConfigRefresher.checkNeedToOpenConfig();
     }
 
     @SubscribeEvent

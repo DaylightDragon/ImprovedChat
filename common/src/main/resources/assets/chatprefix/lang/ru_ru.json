@@ -1,6 +1,13 @@
 {
+  "improvedchat.config.feature.prefix.name": "Префиксы сообщений",
+  "improvedchat.config.feature.dontclearchat.name": "Не очищать чат",
+  "improvedchat.config.feature.chatfilter.name": "Фильтры чата",
+  "improvedchat.config.feature.prefixusersettext.name": "Текст префикса",
+  "improvedchat.config.feature.key.chatpeek.name": "Клавиша просмотра чата",
+  "improvedchat.config.feature.key.switch.chatfilter.name": "Клавиша вкл/выкл фильтров",
+  "improvedchat.config.feature.key.switch.chatprefix.name": "Клавиша вкл/выкл префиксов",
+
   "key.categories.improvedchat": "Chat Prefix",
-  "key.improvedchat.toggle_prefix": "Переключить состояние префикса сообщений",
 
   "commands.improvedchat.chatprefixfeature.enabled": "Отправка префиксов сообщений §a§lВключена§r",
   "commands.improvedchat.chatprefixfeature.disabled": "Отправка префиксов сообщений §c§lОтключена§r",

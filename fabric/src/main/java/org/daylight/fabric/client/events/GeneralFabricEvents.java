@@ -22,7 +22,7 @@ public class GeneralFabricEvents {
             MouseData.MOUSE_Y = client.mouseHandler.ypos() * client.getWindow().getGuiScaledHeight()
                     / client.getWindow().getScreenHeight();
 
-            checkNeedToOpenConfig();
+            ConfigRefresher.checkNeedToOpenConfig();
         });
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
@@ -34,28 +34,5 @@ public class GeneralFabricEvents {
         });
 
 
-    }
-
-    private static void checkNeedToOpenConfig() {
-        if(!TemporaryData.SHOULD_OPEN_CONFIG) return;
-        TemporaryData.SHOULD_OPEN_CONFIG = false;
-
-        boolean oldFilterEnabledSetting = ModConfig.CHAT_FILTER_FEATURE_ENABLED;
-
-        System.out.println(ImprovedChatCommon.CONFIGURATOR.getConfig(ModConfig.class));
-        Minecraft.getInstance().setScreen(new ConfigScreen(Minecraft.getInstance().screen, ImprovedChatCommon.CONFIGURATOR.getConfig(ModConfig.class)) {
-            @Override
-            public void onClose() {
-                super.onClose();
-                ConfigRefresher.refreshFilter(oldFilterEnabledSetting);
-            }
-        });
-
-//        System.out.println("Opening a screen");
-//        Minecraft.getInstance().setScreen(new ConfirmScreen(
-//                confirmed -> Minecraft.getInstance().setScreen(null),
-//                Component.literal("Test"),
-//                Component.literal("Works")
-//        ));
     }
 }
