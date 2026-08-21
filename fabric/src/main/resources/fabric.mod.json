@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "id": "chattweaks",
+  "id": "improvedchat",
   "version": "${version}",
-  "name": "ChatTweaks",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "name": "ImprovedChat",
+  "description": "A mod that adds various chat improvements like:\n- chat peek\n- chat filter\n- outcoming message prefixes\n- keeping chat from clearing.",
   "authors": [
-    "Me!"
+    "Daylight"
   ],
   "contact": {
     "homepage": "https://fabricmc.net/",
     "sources": "https://github.com/FabricMC/fabric-example-mod"
   },
   "license": "CC0-1.0",
-  "icon": "assets/chattweaks/icon.png",
+  "icon": "assets/improvedchat/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -29,7 +29,6 @@
     "fabricloader": ">=0.19.3",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "architectury": ">=13.0.11",
     "fabric-api": "*"
   },
   "suggests": {
