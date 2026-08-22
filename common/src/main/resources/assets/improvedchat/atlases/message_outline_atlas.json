@@ -1,0 +1,6 @@
+{
+  "provider": "minecraft:single",
+  "textures": [
+    "improvedchat:gui/sprites/message_outline_beam"
+  ]
+}

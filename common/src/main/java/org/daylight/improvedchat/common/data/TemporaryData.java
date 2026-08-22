@@ -1,6 +1,7 @@
 package org.daylight.improvedchat.common.data;
 
 import net.minecraft.client.GuiMessage;
+import org.daylight.improvedchat.common.dto.SizeDefinedRect;
 
 public class TemporaryData {
     public static boolean SHOULD_OPEN_CONFIG = false;

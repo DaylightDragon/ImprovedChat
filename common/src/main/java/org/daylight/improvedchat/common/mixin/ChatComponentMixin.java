@@ -1,5 +1,6 @@
 package org.daylight.improvedchat.common.mixin;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,8 +12,8 @@ import org.daylight.improvedchat.common.ModResources;
 import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
-import org.daylight.improvedchat.common.dto.ElementRect;
-import org.daylight.improvedchat.common.dto.MenuRect;
+import org.daylight.improvedchat.common.dto.PosDefinedRect;
+import org.daylight.improvedchat.common.dto.SizeDefinedRect;
 import org.daylight.improvedchat.common.mixininterface.IFilteredMessageHolder;
 import org.daylight.improvedchat.common.mixininterface.IGuiMessageLink;
 import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
@@ -187,7 +188,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
     private static final int MESSAGE_OPTIONS_LEFT_OFFSET = (int) (0.5 * MESSAGE_OPTIONS_WIDTH);
 
     @Unique
-    private static final Map<Integer, ElementRect> improvedChat$BUTTON_BOUNDS_CACHE = new HashMap<>();
+    private static final Map<Integer, PosDefinedRect> improvedChat$BUTTON_BOUNDS_CACHE = new HashMap<>();
 
     @Inject(
             method = "render",
@@ -204,6 +205,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
 
             guiGraphics.pose().pushPose();
             guiGraphics.pose().setIdentity();
+            guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
 
             try {
                 // Параметры меню
@@ -217,15 +219,15 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
                 int menuHeight = MENU_PADDING * 2 + ELEMENT_SIZE + MENU_BORDER * 2;
 
                 // 1. Находим Y-координату верхней грани текста нажатого сообщения
-                ElementRect messageBounds = improvedChat$getMessageBoundsOnScreen(TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM);
+                PosDefinedRect messageBounds = improvedChat$getMessageBoundsOnScreen(TemporaryData.MESSAGE_OPTIONS_MENU_LINE_NUM);
                 if (messageBounds == null) return;
 
                 double textTopY = messageBounds.y1();
 
                 // 2. Рассчитываем позицию меню
-                MenuRect bounds = improvedChat$calculateContextMenuBounds(
-                        (int) MouseData.MOUSE_X,
-                        (int) MouseData.MOUSE_Y,
+                SizeDefinedRect bounds = improvedChat$calculateContextMenuBounds(
+                        (int) MouseData.MOUSE_PRESS_X,
+                        (int) MouseData.MOUSE_PRESS_Y,
                         menuWidth,
                         menuHeight,
                         MESSAGE_OPTIONS_LEFT_OFFSET,
@@ -257,6 +259,14 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
                 // Правая
                 guiGraphics.fill(menuX + menuWidth - MENU_BORDER, menuY, menuX + menuWidth, menuY + menuHeight, borderColor);
 
+                int outlineBeamHalfLength = 64;
+
+//                RenderSystem.setShaderTexture(0, ModResources.MESSAGE_OUTLINE_BEAM_SPRITE);
+                RenderSystem.enableBlend(); // look for changes in Gui class, on hotbar rendering
+
+                drawMessageOutlineBeam(guiGraphics, (int) TemporaryData.MESSAGE_OPTIONS_INITIATION_X_POS, (int) messageBounds.y1());
+                drawMessageOutlineBeam(guiGraphics, (int) TemporaryData.MESSAGE_OPTIONS_INITIATION_X_POS, (int) messageBounds.y2());
+
                 // 4. Рисуем кнопки с отступами
                 int buttonStartX = menuX + MENU_BORDER + MENU_PADDING;
                 int buttonY = menuY + MENU_BORDER + MENU_PADDING;
@@ -269,7 +279,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
                     int buttonX = buttonStartX + i * (ELEMENT_SIZE + ELEMENT_GAP);
 
                     // Сохраняем bounding box кнопки в кэш
-                    ElementRect buttonBounds = new ElementRect(
+                    PosDefinedRect buttonBounds = new PosDefinedRect(
                             buttonX,
                             buttonY,
                             buttonX + ELEMENT_SIZE,
@@ -314,16 +324,35 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         }
     }
 
+    private void drawMessageOutlineBeam(GuiGraphics guiGraphics, int initiation_pos_x, int line_pos_y) {
+        guiGraphics.blitSprite(
+                ModResources.MESSAGE_OUTLINE_BEAM_PIXEL_SPRITE,
+                0, // x
+                line_pos_y, // y
+                100, // blitOffset
+                initiation_pos_x, // width
+                1 // height
+        );
+
+        guiGraphics.blitSprite(
+                ModResources.MESSAGE_OUTLINE_BEAM_SPRITE,
+                initiation_pos_x,
+                line_pos_y,
+                128,
+                1
+        );
+    }
+
     // Метод для проверки наведения на кнопку
     @Unique
-    private boolean isMouseOverButton(ElementRect buttonBounds, int mouseX, int mouseY) {
+    private boolean isMouseOverButton(PosDefinedRect buttonBounds, int mouseX, int mouseY) {
         return mouseX >= buttonBounds.x1() && mouseX <= buttonBounds.x2() &&
                 mouseY >= buttonBounds.y1() && mouseY <= buttonBounds.y2();
     }
 
     // Метод для получения bounding box кнопки по индексу (для кликов)
     @Unique
-    public ElementRect improvedChat$getButtonBounds(int buttonIndex) {
+    public PosDefinedRect improvedChat$getButtonBounds(int buttonIndex) {
         return improvedChat$BUTTON_BOUNDS_CACHE.get(buttonIndex);
     }
 
@@ -368,7 +397,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
     }
 
     @Unique
-    public ElementRect improvedChat$getMessageBoundsOnScreen(int messageIndexInList) {
+    public PosDefinedRect improvedChat$getMessageBoundsOnScreen(int messageIndexInList) {
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
         float f = (float) this.getScale();
 
@@ -395,11 +424,11 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         // Координата верхнего края текста (учитывая стандартный шрифт height=9 и смещение 'p')
         double textTop = lineBottom - (Minecraft.getInstance().font.lineHeight + p) * f;
 
-        return new ElementRect(x1, lineTop, x2, lineBottom);
+        return new PosDefinedRect(x1, lineTop, x2, lineBottom);
     }
 
     @Unique
-    public MenuRect improvedChat$calculateContextMenuBounds(
+    public SizeDefinedRect improvedChat$calculateContextMenuBounds(
             int clickX, int clickY, // Это координаты клика мыши
             int menuWidth, int menuHeight,
             int leftOffset,
@@ -440,7 +469,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
             if (posY < 0) posY = 0;
         }
 
-        return new MenuRect(posX, posY, menuWidth, menuHeight);
+        return new SizeDefinedRect(posX, posY, menuWidth, menuHeight);
     }
 
     @Unique

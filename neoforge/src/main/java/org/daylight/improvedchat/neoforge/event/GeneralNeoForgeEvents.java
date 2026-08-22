@@ -5,7 +5,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
@@ -32,6 +31,9 @@ public class GeneralNeoForgeEvents {
     public static void onMousePress(ScreenEvent.MouseButtonPressed.Pre event) {
         MouseData.MOUSE_X = event.getMouseX();
         MouseData.MOUSE_Y = event.getMouseY();
+
+        MouseData.MOUSE_PRESS_X = event.getMouseX();
+        MouseData.MOUSE_PRESS_Y = event.getMouseY();
 
         MessageContextMenuTools.clearMenuData();
         if(event.getButton() == InputConstants.MOUSE_BUTTON_RIGHT) {

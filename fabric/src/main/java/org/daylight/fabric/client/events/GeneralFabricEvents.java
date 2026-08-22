@@ -23,6 +23,9 @@ public class GeneralFabricEvents {
             MouseData.MOUSE_Y = client.mouseHandler.ypos() * client.getWindow().getGuiScaledHeight()
                     / client.getWindow().getScreenHeight();
 
+            MouseData.MOUSE_PRESS_X = MouseData.MOUSE_X;
+            MouseData.MOUSE_PRESS_Y = MouseData.MOUSE_Y;
+
             ConfigRefresher.checkNeedToOpenConfig();
         });
 
