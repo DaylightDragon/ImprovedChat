@@ -9,7 +9,8 @@
     "ClientPacketListenerMixin",
     "GuiMessageLineMixin",
     "GuiMessageMixin",
-    "GuiMixin"
+    "GuiMixin",
+    "ScreenMixin"
   ],
   "mixins": [
   ],

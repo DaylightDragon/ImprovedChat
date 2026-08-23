@@ -7,15 +7,12 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.network.chat.Component;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.common.ModKeybindListeners;
 import org.daylight.improvedchat.common.config.ModConfig;
 import org.daylight.improvedchat.common.data.TemporaryData;
-import org.daylight.improvedchat.common.util.InputBasedHotkeyListener;
 import org.daylight.improvedchat.common.util.TickBasedHotkeyListener;
-import org.daylight.improvedchat.common.util.stash.MessageContextMenuTools;
+import org.daylight.improvedchat.common.util.stash.ChatContextMenuTools;
 import org.lwjgl.glfw.GLFW;
 
 public class FabricKeybinds {
@@ -42,7 +39,7 @@ public class FabricKeybinds {
 
             // clearing context menu data on closing chat
             if(TemporaryData.MESSAGE_OPTIONS_MENU_ACTIVE && !(Minecraft.getInstance().screen instanceof ChatScreen)) {
-                MessageContextMenuTools.clearMenuData();
+                ChatContextMenuTools.clearMenuData();
             }
 
 //            InputConstants.Key toggleBound = MESSAGE_ADD_FILTER_KEY.getDefaultKey();

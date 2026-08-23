@@ -1,6 +1,5 @@
 package org.daylight.improvedchat.neoforge.event;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -9,7 +8,7 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.common.config.ConfigRefresher;
-import org.daylight.improvedchat.common.util.stash.MessageContextMenuTools;
+import org.daylight.improvedchat.common.util.stash.ChatContextMenuTools;
 import org.daylight.improvedchat.neoforge.NeoForgeCommands;
 import org.daylight.improvedchat.neoforge.NeoForgeKeybinds;
 import org.daylight.improvedchat.common.data.MouseData;
@@ -24,6 +23,7 @@ public class GeneralNeoForgeEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
         NeoForgeKeybinds.onClientTick(event);
+        MouseData.updateOnMovement();
         ConfigRefresher.checkNeedToOpenConfig();
     }
 
@@ -35,10 +35,7 @@ public class GeneralNeoForgeEvents {
         MouseData.MOUSE_PRESS_X = event.getMouseX();
         MouseData.MOUSE_PRESS_Y = event.getMouseY();
 
-        MessageContextMenuTools.clearMenuData();
-        if(event.getButton() == InputConstants.MOUSE_BUTTON_RIGHT) {
-            NeoForgeKeybinds.checkRightClick();
-        }
+        ChatContextMenuTools.checkContextMenuInteraction(event.getButton());
     }
 
 //    @SubscribeEvent
