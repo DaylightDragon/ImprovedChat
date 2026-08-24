@@ -1,6 +1,8 @@
 package org.daylight.improvedchat.common.mixin;
 
 import net.minecraft.client.GuiMessage;
+import org.daylight.improvedchat.common.filter.FilterAction;
+import org.daylight.improvedchat.common.filter.FilterResult;
 import org.daylight.improvedchat.common.filter.MessageFilter;
 import org.daylight.improvedchat.common.mixininterface.IFilteredMessageHolder;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,9 +34,11 @@ public class GuiMessageMixin implements IFilteredMessageHolder {
     @Override
     public void improvedChat$refilter(boolean forceRefilter) {
         if(improvedChat$checked) return;
-        boolean excluded = MessageFilter.shouldHideMessage((GuiMessage) (Object) this);
-//        System.out.println("Excluded: " + excluded);
-        improvedChat$setExcludedByFilter(excluded);
+        FilterResult result = MessageFilter.getInstance().processMessage((GuiMessage) (Object) this);
+        System.out.println("Filter result: " + result);
+        if(result.matched() && result.actions().contains(FilterAction.HIDE)) {
+            improvedChat$setExcludedByFilter(true);
+        }
         improvedChat$checked = true;
     }
 

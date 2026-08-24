@@ -10,6 +10,7 @@ import java.util.Map;
 
 public class TemporaryData {
     public static boolean SHOULD_OPEN_CONFIG = false;
+    public static boolean SHOULD_OPEN_RULE_CREATION_FROM_CHAT = false;
 
     public static boolean CHAT_PEEK_ACTIVE = false;
     public static boolean MESSAGE_OPTIONS_MENU_ACTIVE = false;

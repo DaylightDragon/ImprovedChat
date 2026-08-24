@@ -15,6 +15,7 @@ public class GeneralFabricEvents {
             MouseData.updateOnMovement();
 
             ConfigRefresher.checkNeedToOpenConfig();
+            ConfigRefresher.checkNeedToOpenRuleCreation();
         });
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {

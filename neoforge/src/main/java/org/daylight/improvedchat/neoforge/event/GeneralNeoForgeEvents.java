@@ -24,7 +24,9 @@ public class GeneralNeoForgeEvents {
     public static void onClientTick(ClientTickEvent.Pre event) {
         NeoForgeKeybinds.onClientTick(event);
         MouseData.updateOnMovement();
+
         ConfigRefresher.checkNeedToOpenConfig();
+        ConfigRefresher.checkNeedToOpenRuleCreation();
     }
 
     @SubscribeEvent
