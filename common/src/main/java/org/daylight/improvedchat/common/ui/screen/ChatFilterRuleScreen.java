@@ -1,4 +1,4 @@
-package org.daylight.improvedchat.common.screen;
+package org.daylight.improvedchat.common.ui.screen;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
@@ -54,11 +54,11 @@ public class ChatFilterRuleScreen extends Screen {
     public ChatFilterRuleScreen(Screen parent, ChatFilterRule existingRule) {
         super(TITLE);
         this.parent = parent;
-        this.existingRule = Optional.of(existingRule);
+        this.existingRule = Optional.ofNullable(existingRule); // TODO figure out why null got here
         this.sourceMessage = null;
         this.isEditing = true;
 
-        loadExistingRule(this.existingRule.get());
+        this.existingRule.ifPresent(this::loadExistingRule);
     }
 
     private void autoFillFromMessage(GuiMessage message) {
@@ -245,7 +245,7 @@ public class ChatFilterRuleScreen extends Screen {
 
             // Сохраняем правило
             if (isEditing && existingRule.isPresent()) {
-//                FilterEngine.removeRule(existingRule.get()); // TODO bring back
+                FilterEngine.removeRule(existingRule.get()); // TODO bring back
             }
             FilterEngine.addRule(rule);
 

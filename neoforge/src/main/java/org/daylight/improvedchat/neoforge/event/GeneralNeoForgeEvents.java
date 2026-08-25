@@ -27,6 +27,7 @@ public class GeneralNeoForgeEvents {
 
         ConfigRefresher.checkNeedToOpenConfig();
         ConfigRefresher.checkNeedToOpenRuleCreation();
+        ConfigRefresher.checkNeedToOpenRuleListScreen();
     }
 
     @SubscribeEvent

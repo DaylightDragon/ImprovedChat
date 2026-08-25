@@ -1,11 +1,26 @@
 package org.daylight.improvedchat.common.filter;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 
 public class FilterEngine {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -16,6 +31,14 @@ public class FilterEngine {
     // Глобальные правила
     private static final List<ChatFilterRule> globalRules = new CopyOnWriteArrayList<>();
 
+    public static List<ChatFilterRule> globalRules() {
+        return globalRules;
+    }
+
+    public static Map<String, List<ChatFilterRule>> indexedRules() {
+        return indexedRules;
+    }
+
     // Кэш для быстрого поиска по тексту (опционально, для частых сообщений)
     private static final Map<String, FilterResult> resultCache = new ConcurrentHashMap<>();
     private static final int CACHE_MAX_SIZE = 1000;
@@ -25,35 +48,36 @@ public class FilterEngine {
         if (rule.contentsKey().isPresent()) {
             indexedRules.computeIfAbsent(rule.contentsKey().get(), k -> new CopyOnWriteArrayList<>())
                     .add(rule);
-            System.out.println(indexedRules.size());
+//            System.out.println(indexedRules.size());
         } else {
             globalRules.add(rule);
         }
+        saveFilters();
         clearCache(); // Очищаем кэш при изменении правил
-        LOGGER.info("Added filter rule: {}", rule);
+//        LOGGER.info("Added filter rule: {}", rule);
     }
 
-//    public void removeRule(ChatFilterRule rule) {
-//        if (rule.contentsKey().isPresent()) {
-//            List<ChatFilterRule> list = indexedRules.get(rule.contentsKey().get());
-//            if (list != null) {
-//                list.remove(rule);
-//                if (list.isEmpty()) {
+    public static void removeRule(ChatFilterRule rule) {
+        if (rule.contentsKey().isPresent()) {
+            List<ChatFilterRule> list = indexedRules.get(rule.contentsKey().get());
+            if (list != null) {
+                list.remove(rule);
+                if (list.isEmpty()) {
 //                    System.out.println("Removing a rule key");
-//                    indexedRules.remove(rule.contentsKey().get());
-//                }
-//            }
-//        } else {
-//            globalRules.remove(rule);
-//        }
-//        clearCache();
-//    }
+                    indexedRules.remove(rule.contentsKey().get());
+                }
+            }
+        } else {
+            globalRules.remove(rule);
+        }
+        clearCache();
+    }
 
-//    public void clearRules() {
-//        indexedRules.clear();
-//        globalRules.clear();
-//        clearCache();
-//    }
+    public static void clearRules() {
+        indexedRules.clear();
+        globalRules.clear();
+        clearCache();
+    }
 
     /** Основная точка входа фильтрации с кэшированием */
     public static FilterResult process(String textContent, Optional<String> contentKey) {
@@ -61,7 +85,7 @@ public class FilterEngine {
             return FilterResult.NO_MATCH;
         }
 
-        System.out.println("place 1");
+//        System.out.println("place 1");
 
         // Кэш-ключ для быстрого доступа
         String cacheKey = contentKey.orElse("") + "|" + textContent;
@@ -74,9 +98,10 @@ public class FilterEngine {
         FilterResult result = processRules(textContent, contentKey);
 
         // Кэшируем результат (только для часто повторяющихся сообщений)
-        if (resultCache.size() < CACHE_MAX_SIZE) {
-            resultCache.put(cacheKey, result);
+        if (resultCache.size() >= CACHE_MAX_SIZE) {
+            resultCache.remove(resultCache.keySet().iterator().next());
         }
+        resultCache.put(cacheKey, result);
 
         return result;
     }
@@ -85,11 +110,11 @@ public class FilterEngine {
         // 1. Проверяем правила, привязанные к ключу
         if(contentKey.isPresent()) {
             List<ChatFilterRule> specificRules = indexedRules.get(contentKey.get());
-            System.out.println("place 2, rules: " + specificRules);
-            System.out.println(indexedRules.size());
+//            System.out.println("place 2, rules: " + specificRules);
+//            System.out.println(indexedRules.size());
             if (specificRules != null && !specificRules.isEmpty()) {
                 FilterResult result = testRules(specificRules, textContent);
-                System.out.println("place 3");
+//                System.out.println("place 3");
                 if (result.matched() && result.stopPropagation()) {
                     return result;
                 }
@@ -105,7 +130,7 @@ public class FilterEngine {
         for (ChatFilterRule rule : rules) {
             if(!rule.isRegex()) {
                 String ruleText = rule.originalText();
-                System.out.println("No Regex, text: " + ruleText + ", mode: " + rule.mode().toString());
+//                System.out.println("No Regex, text: " + ruleText + ", mode: " + rule.mode().toString());
                 if(rule.mode() == MatchMode.EQUALS && text.equals(ruleText)) {
                     return new FilterResult(true, rule.shouldStopPropagation(), rule.actions());
                 } else if(rule.mode() == MatchMode.STARTS_WITH && text.startsWith(ruleText)) {
@@ -138,5 +163,73 @@ public class FilterEngine {
 
     public static int getRulesCount() {
         return globalRules.size() + indexedRules.values().stream().mapToInt(List::size).sum();
+    }
+
+    private static final Path CONFIG_PATH = Paths.get("config", "improvedchat-filters.json"); // TODO make sure it's correct on all systems
+    private static final Gson GSON_PRETTY = new GsonBuilder().setPrettyPrinting().create();
+
+    public static void saveFilters() {
+        try {
+            // 1. Собираем данные во временный контейнер
+            FilterRuleContainer container = new FilterRuleContainer(
+                    new ArrayList<>(globalRules),
+                    indexedRules.entrySet().stream()
+                            .collect(Collectors.toMap(Map.Entry::getKey, e -> new ArrayList<>(e.getValue())))
+            );
+
+            // 2. Кодируем в JsonElement через DFU
+            DataResult<JsonElement> result = FilterRuleContainer.CONTAINER_CODEC.encodeStart(JsonOps.INSTANCE, container);
+
+            if (result.error().isPresent()) {
+                LOGGER.error("Failed to encode filter rules: {}", result.error().get().message());
+                return;
+            }
+
+            Files.createDirectories(CONFIG_PATH.getParent());
+
+            // 3. Превращаем JsonElement в строку через Gson (как в вашем примере)
+            String jsonString = GSON_PRETTY.toJson(result.result().get());
+            Files.writeString(CONFIG_PATH, jsonString, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+
+        } catch (IOException e) {
+            LOGGER.error("Could not save chat filters to disk", e);
+        }
+    }
+
+    public static void loadFilters() {
+        try {
+            if (!Files.exists(CONFIG_PATH)) {
+                // Если файла нет — генерируем его из дефолтных значений
+                clearRules();
+                saveFilters();
+                return;
+            }
+
+            String data = Files.readString(CONFIG_PATH, StandardCharsets.UTF_8);
+
+            // Парсим сырую строку в JsonObject (аналог WebServerUtils.GSON.fromJson)
+            JsonObject object = GsonHelper.parse(data);
+
+            // Декодируем JSON обратно в наш DTO
+            DataResult<FilterRuleContainer> result = FilterRuleContainer.CONTAINER_CODEC.parse(JsonOps.INSTANCE, object);
+
+            if (result.error().isPresent()) {
+                LOGGER.error("Failed to parse filter rules file: {}", result.error().get().message());
+                LOGGER.info("Regenerating config with default values...");
+                clearRules();
+                saveFilters();
+                return;
+            }
+
+            // Очищаем старое состояние перед загрузкой нового
+            clearRules();
+
+            FilterRuleContainer loaded = result.result().get();
+            loaded.globalRules().forEach(globalRules::add);
+            loaded.indexedRules().forEach((key, list) -> indexedRules.put(key, new CopyOnWriteArrayList<>(list)));
+
+        } catch (IOException | IllegalArgumentException e) {
+            LOGGER.error("Could not load chat filters from disk", e);
+        }
     }
 }

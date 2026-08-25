@@ -16,6 +16,7 @@ public class GeneralFabricEvents {
 
             ConfigRefresher.checkNeedToOpenConfig();
             ConfigRefresher.checkNeedToOpenRuleCreation();
+            ConfigRefresher.checkNeedToOpenRuleListScreen();
         });
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {

@@ -21,5 +21,12 @@
   "commands.improvedchat.chatprefixfeature.info.feature_state": "Outcoming chat prefixes: ",
   "commands.improvedchat.chatprefixfeature.info.feature_text": "Text: %s",
   "commands.improvedchat.chatprefixfeature.info.enabled": "Enabled",
-  "commands.improvedchat.chatprefixfeature.info.disabled": "Disabled"
+  "commands.improvedchat.chatprefixfeature.info.disabled": "Disabled",
+
+  "improvedchat.title.filters": "Chat Filters",
+  "improvedchat.button.add": "Add",
+  "improvedchat.button.edit": "Edit",
+  "improvedchat.button.delete": "Delete",
+  "improvedchat.delete.confirm.title": "Confirm Deletion",
+  "improvedchat.delete.confirm.text": "Are you sure you want to delete this rule?"
 }

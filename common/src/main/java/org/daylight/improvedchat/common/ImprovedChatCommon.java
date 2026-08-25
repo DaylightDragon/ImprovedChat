@@ -2,6 +2,7 @@ package org.daylight.improvedchat.common;
 
 import com.teamresourceful.resourcefulconfig.api.loader.Configurator;
 import org.daylight.improvedchat.common.config.ModConfig;
+import org.daylight.improvedchat.common.filter.FilterEngine;
 
 public final class ImprovedChatCommon {
     public static final String MODID = "improvedchat";
@@ -11,5 +12,6 @@ public final class ImprovedChatCommon {
     public static void init() {
         CONFIGURATOR.register(ModConfig.class);
         CONFIGURATOR.loadConfig(ModConfig.class);
+        FilterEngine.loadFilters();
     }
 }

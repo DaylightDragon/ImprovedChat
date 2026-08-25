@@ -18,6 +18,12 @@ import java.util.function.Function;
 public class NeoForgeCommands {
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
         return Commands.literal("improvedchat")
+                .then(Commands.literal("filters")
+                    .executes(context -> {
+                        TemporaryData.SHOULD_OPEN_RULE_LIST_SCREEN = true;
+                        return Command.SINGLE_SUCCESS;
+                    })
+                )
                 .executes(context -> {
                     TemporaryData.SHOULD_OPEN_CONFIG = true;
                     return Command.SINGLE_SUCCESS;

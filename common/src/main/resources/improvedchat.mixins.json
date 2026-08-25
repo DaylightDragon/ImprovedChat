@@ -10,6 +10,7 @@
     "GuiMessageLineMixin",
     "GuiMessageMixin",
     "GuiMixin",
+    "ScreenAccessor",
     "ScreenMixin"
   ],
   "mixins": [

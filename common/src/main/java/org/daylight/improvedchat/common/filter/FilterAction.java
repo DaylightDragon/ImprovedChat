@@ -1,6 +1,9 @@
 package org.daylight.improvedchat.common.filter;
 
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+
 public enum FilterAction {
     HIDE("Hide", true),
     COLOR("Recolor", false),
@@ -24,4 +27,13 @@ public enum FilterAction {
     public String toString() {
         return label;
     }
+
+    public static final Codec<FilterAction> CODEC = Codec.STRING.comapFlatMap(
+            name -> {
+                try {
+                    return DataResult.success(FilterAction.valueOf(name));
+                } catch (IllegalArgumentException e) {
+                    return DataResult.error(() -> "Invalid FilterAction: '" + name + "'");
+                }
+            }, Enum::name);
 }

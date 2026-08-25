@@ -1,5 +1,8 @@
 package org.daylight.improvedchat.common.filter;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -7,8 +10,8 @@ import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 
 public record ChatFilterRule(
-        String originalText, // regex
-        Pattern messagePattern, // no regex
+        String originalText,
+        Pattern messagePattern,
         boolean isRegex,
         Optional<String> contentsKey,
         List<FilterAction> actions,
@@ -16,6 +19,20 @@ public record ChatFilterRule(
         boolean ignoreCase,
         MatchMode mode
 ) implements Comparable<ChatFilterRule> {
+    public static final Codec<ChatFilterRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.STRING.fieldOf("original_text").forGetter(ChatFilterRule::originalText),
+            Codec.STRING.fieldOf("message_pattern").xmap(
+                    str -> (str.isEmpty()) ? null : Pattern.compile(str),
+                    pattern -> (pattern == null) ? "" : pattern.pattern()
+            ).forGetter(rule -> rule.messagePattern != null ? rule.messagePattern : Pattern.compile("")),
+            Codec.BOOL.fieldOf("is_regex").forGetter(ChatFilterRule::isRegex),
+            Codec.STRING.optionalFieldOf("contents_key").forGetter(ChatFilterRule::contentsKey),
+            FilterAction.CODEC.listOf().fieldOf("actions").forGetter(ChatFilterRule::actions),
+            Codec.INT.fieldOf("priority").forGetter(ChatFilterRule::priority),
+            Codec.BOOL.fieldOf("ignore_case").forGetter(ChatFilterRule::ignoreCase),
+            MatchMode.CODEC.fieldOf("mode").forGetter(ChatFilterRule::mode)
+    ).apply(instance, ChatFilterRule::new));
+
     // Используем WeakHashMap для кэширования без хранения в record
     private static final Map<ChatFilterRule, Boolean> stopPropagationCache =
             new WeakHashMap<>();

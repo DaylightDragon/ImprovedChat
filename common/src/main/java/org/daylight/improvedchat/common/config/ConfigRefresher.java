@@ -4,9 +4,10 @@ import com.teamresourceful.resourcefulconfig.client.ConfigScreen;
 import net.minecraft.client.Minecraft;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.common.data.TemporaryData;
-import org.daylight.improvedchat.common.filter.FilterEngine;
 import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
-import org.daylight.improvedchat.common.screen.ChatFilterRuleScreen;
+import org.daylight.improvedchat.common.ui.screen.ChatFilterRuleScreen;
+import org.daylight.improvedchat.common.ui.screen.ChatFilterScreen;
+import org.daylight.improvedchat.common.ui.screen.FilterSelectionList;
 
 public class ConfigRefresher {
     public static void refreshFilter(boolean oldValue) {
@@ -37,6 +38,13 @@ public class ConfigRefresher {
         if(TemporaryData.SHOULD_OPEN_RULE_CREATION_FROM_CHAT && TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE != null) {
             TemporaryData.SHOULD_OPEN_RULE_CREATION_FROM_CHAT = false;
             Minecraft.getInstance().setScreen(new ChatFilterRuleScreen(Minecraft.getInstance().screen, TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE));
+        }
+    }
+
+    public static void checkNeedToOpenRuleListScreen() {
+        if(TemporaryData.SHOULD_OPEN_RULE_LIST_SCREEN) {
+            TemporaryData.SHOULD_OPEN_RULE_LIST_SCREEN = false;
+            Minecraft.getInstance().setScreen(new ChatFilterScreen(Minecraft.getInstance().screen));
         }
     }
 }
