@@ -39,6 +39,8 @@
 
   "improvedchat.gui.general.yes": "Yes",
   "improvedchat.gui.general.no": "No",
+  "improvedchat.general.colored.yes": "§aYes",
+  "improvedchat.general.colored.no": "§cNo",
 
   "improvedchat.gui.editchatrulescreen.title.addrule": "Add Filter Rule",
   "improvedchat.gui.editchatrulescreen.title.editrule": "Edit Filter Rule",

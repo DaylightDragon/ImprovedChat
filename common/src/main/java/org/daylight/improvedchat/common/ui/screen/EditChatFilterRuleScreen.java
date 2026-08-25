@@ -137,7 +137,7 @@ public class EditChatFilterRuleScreen extends Screen {
         int centerY = this.height / 2;
         int fieldWidth = 150;
         int fieldHeight = 20;
-        int startY = centerY - 90;
+        int startY = centerY - 60;
         int rowHeight = 24;
         int labelWidth = 70;
 
@@ -155,7 +155,7 @@ public class EditChatFilterRuleScreen extends Screen {
         // wheter is regex
         this.isRegexButton = CycleButton.<Boolean>builder(value -> {
                         onRegexButtonUpdated();
-                        return Component.translatable(value ? "improvedchat.gui.general.yes" : "improvedchat.gui.general.no");
+                        return Component.translatable(value ? "improvedchat.general.colored.yes" : "improvedchat.general.colored.no");
                 })
                 .withValues(true, false)
                 .withInitialValue(isRegex)
@@ -199,7 +199,8 @@ public class EditChatFilterRuleScreen extends Screen {
 
         // Кнопка игнорирования регистра
         this.ignoreCaseButton = CycleButton.<Boolean>builder(value ->
-                        Component.translatable(value ? "improvedchat.gui.general.yes" : "improvedchat.gui.general.no"))
+                        Component.translatable(value ? "improvedchat.general.colored.yes" : "improvedchat.general.colored.no")
+                )
                 .withValues(true, false)
                 .withInitialValue(ignoreCase)
                 .displayOnlyValue()
@@ -264,7 +265,7 @@ public class EditChatFilterRuleScreen extends Screen {
                     Optional.empty() :
                     Optional.of(keyText.trim());
 
-            // Создаем правило с действием HIDE
+            // Creating the rule from user data
             ChatFilterRule rule = ChatFilterCompiler.compileFromUi(
                     patternText.trim(),
                     currentIsRegexValue,
@@ -275,15 +276,12 @@ public class EditChatFilterRuleScreen extends Screen {
                     currentIgnoreCase
             );
 
-            // Сохраняем правило
-            if (isEditing && existingRule.isPresent()) {
-                FilterEngine.removeRule(existingRule.get()); // TODO bring back
-            }
+            // saving it
+            if (isEditing && existingRule.isPresent()) FilterEngine.removeRule(existingRule.get());
             FilterEngine.addRule(rule);
 
-            // Закрываем экран
+            // closing the screen
             onClose();
-
         } catch (IllegalArgumentException e) {
             // Показываем ошибку
             if (minecraft != null && minecraft.player != null) {
@@ -319,7 +317,7 @@ public class EditChatFilterRuleScreen extends Screen {
         int centerX = this.width / 2;
         int centerY = this.height / 2;
         int fieldWidth = 220;
-        int startY = centerY - 70;
+        int startY = centerY - 60;
         int rowHeight = 24;
         int labelWidth = 70;
 

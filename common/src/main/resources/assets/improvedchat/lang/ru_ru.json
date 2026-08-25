@@ -39,8 +39,10 @@
 
   "improvedchat.gui.general.yes": "Да",
   "improvedchat.gui.general.no": "Нет",
+  "improvedchat.general.colored.yes": "§aДа",
+  "improvedchat.general.colored.no": "§cНет",
 
-  "improvedchat.gui.editchatrulescreen.title.addrule": "Добавление Правило Фильтра",
+  "improvedchat.gui.editchatrulescreen.title.addrule": "Добавление Правила Фильтра",
   "improvedchat.gui.editchatrulescreen.title.editrule": "Редактирование Правила Фильтра",
   "improvedchat.gui.editchatrulescreen.label.pattern": "Шаблон:",
   "improvedchat.gui.editchatrulescreen.label.regex": "Регулярное выражение:",

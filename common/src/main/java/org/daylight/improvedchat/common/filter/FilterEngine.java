@@ -70,6 +70,7 @@ public class FilterEngine {
         } else {
             globalRules.remove(rule);
         }
+        saveFilters();
         clearCache();
     }
 
@@ -130,14 +131,20 @@ public class FilterEngine {
         for (ChatFilterRule rule : rules) {
             if(!rule.isRegex()) {
                 String ruleText = rule.originalText();
-//                System.out.println("No Regex, text: " + ruleText + ", mode: " + rule.mode().toString());
-                if(rule.mode() == MatchMode.EQUALS && text.equals(ruleText)) {
+                String localText = text;
+
+                if(rule.ignoreCase()) {
+                    ruleText = ruleText.toLowerCase(Locale.ROOT); // TODO figure locales out
+                    localText = localText.toLowerCase(Locale.ROOT);
+                }
+
+                if(rule.mode() == MatchMode.EQUALS && localText.equals(ruleText)) {
                     return new FilterResult(true, rule.shouldStopPropagation(), rule.actions());
-                } else if(rule.mode() == MatchMode.STARTS_WITH && text.startsWith(ruleText)) {
+                } else if(rule.mode() == MatchMode.STARTS_WITH && localText.startsWith(ruleText)) {
                     return new FilterResult(true, rule.shouldStopPropagation(), rule.actions());
-                } else if(rule.mode() == MatchMode.ENDS_WITH && text.endsWith(ruleText)) {
+                } else if(rule.mode() == MatchMode.ENDS_WITH && localText.endsWith(ruleText)) {
                     return new FilterResult(true, rule.shouldStopPropagation(), rule.actions());
-                } else if(rule.mode() == MatchMode.CONTAINS && text.contains(ruleText)) {
+                } else if(rule.mode() == MatchMode.CONTAINS && localText.contains(ruleText)) {
                     return new FilterResult(true, rule.shouldStopPropagation(), rule.actions());
                 }
             }
