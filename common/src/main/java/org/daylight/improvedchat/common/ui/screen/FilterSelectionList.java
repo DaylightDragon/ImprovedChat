@@ -7,14 +7,16 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import org.daylight.improvedchat.common.ModColors;
 import org.daylight.improvedchat.common.filter.ChatFilterRule;
-import org.daylight.improvedchat.common.filter.MatchMode;
 import org.daylight.improvedchat.common.mixin.ScreenAccessor;
 
 public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList.Entry> {
-    private final ChatFilterScreen screen;
+    private final AllChatFiltersScreen screen;
 
-    public FilterSelectionList(ChatFilterScreen screen, Minecraft minecraft, int width, int height, int y, int itemHeight) {
+    public FilterSelectionList(AllChatFiltersScreen screen, Minecraft minecraft, int width, int height, int y, int itemHeight) {
         super(minecraft, width, height, y, itemHeight);
         this.screen = screen;
     }
@@ -50,10 +52,10 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
     }
 
     public static class Entry extends ObjectSelectionList.Entry<Entry> {
-        private final ChatFilterScreen screen;
+        private final AllChatFiltersScreen screen;
         private final ChatFilterRule rule;
 
-        public Entry(ChatFilterScreen screen, ChatFilterRule rule) {
+        public Entry(AllChatFiltersScreen screen, ChatFilterRule rule) {
             this.screen = screen;
             this.rule = rule;
         }
@@ -62,39 +64,56 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
             return rule;
         }
 
+        private Style usualPrefixStyle = Style.EMPTY.withColor(ModColors.FILTER_RULE_PREFIX_USUAL).withBold(true);
+        private Style regexPrefixStyle = Style.EMPTY.withColor(ModColors.FILTER_RULE_PREFIX_REGEX).withBold(true);
+        private Style primaryTextMainStyle = Style.EMPTY.withColor(ChatFormatting.WHITE).withBold(false);
+        private Style secondaryTextMainStyle = Style.EMPTY.withColor(ChatFormatting.WHITE).withItalic(true).withBold(false);
+        private Style secondaryTextGrayStyle = Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true).withBold(false);
+
         @Override
         public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            guiGraphics.fill(left, top, left + width, top + height, 0x88212121);
+
             Font font = ((ScreenAccessor) this.screen).improvedChat$getFont();
 
-            String prefix = switch (rule.mode()) {
-                case EQUALS -> "=";
-                case STARTS_WITH -> "≫";
-                case ENDS_WITH -> "≪";
-                case CONTAINS -> "~";
-            };
+            MutableComponent prefix = rule.mode().getDisplayName().copy().withStyle(usualPrefixStyle); //switch (rule.mode()) {
+//                case EQUALS -> "Equals "; // "=";
+//                case STARTS_WITH -> "Starts With "; // "≫";
+//                case ENDS_WITH -> "Ends With "; // "≪";
+//                case CONTAINS -> "Contains "; // "~";
+//            };
 
-            Component mainText = Component.literal(prefix + " ").append(Component.literal(rule.originalText()).withStyle(ChatFormatting.WHITE));
-            String keyPart = rule.contentsKey().orElse("global");
-            String regexPart = rule.isRegex() ? "[R]" : "";
-            Component subText = Component.literal(keyPart + " " + regexPart).withStyle(ChatFormatting.DARK_GRAY);
+            MutableComponent mainText;
+            if(rule.isRegex()) {
+                mainText = Component.translatable("improvedchat.gui.allchatrulesscreen.matchmode.isregex").withStyle(regexPrefixStyle);
+                mainText.append(Component.literal(rule.messagePattern().pattern()).withStyle(primaryTextMainStyle));
+            } else {
+                mainText = prefix.append(Component.literal(" "));
+                mainText.append(Component.literal(rule.originalText()).withStyle(primaryTextMainStyle));
+            }
 
+            Component secondaryText = rule.contentsKey().isPresent() ?
+                    Component.translatable("improvedchat.gui.allchatrulesscreen.keydetails.specified").withStyle(secondaryTextGrayStyle).append(Component.literal(rule.contentsKey().get()).withStyle(secondaryTextMainStyle)) :
+                    Component.translatable("improvedchat.gui.allchatrulesscreen.keydetails.notspecified").withStyle(secondaryTextGrayStyle);
+
+            // Background (focused is done automatically)
+            if(!this.isFocused()) {
+                int filterBgColor = isMouseOver(mouseX, mouseY) ? 0xFF1f1f1f : 0xDD292929;
+                guiGraphics.fill(left, top, left + width, top + height, filterBgColor);
+            }
+
+            // Text
             int textLeft = left + 3;
-            int textTop = top + 1;
+            int textTop = top + 3;
 
-            // Рисуем основной текст
+            // Main row
             guiGraphics.drawString(font, mainText, textLeft, textTop, 0xFFFFFF, false);
-            // Рисуем вторичный текст
+            // Secondary row
             if (font.lineHeight + 4 < height) {
-                guiGraphics.drawString(font, subText, textLeft, textTop + font.lineHeight + 2, 0xA0A0A0, false);
+                guiGraphics.drawString(font, secondaryText, textLeft, textTop + font.lineHeight + 6, 0xA0A0A0, false);
             }
 
-            // --- ЗАМЕНА isHoveredOrFocused ---
-            // Проверяем либо фокус самого элемента (когда он выбран стрелками),
-            // либо совпадение координат мыши со строкой.
-            if (this.isFocused() || this.isMouseOver(mouseX, mouseY)) {
-                int color = this.isSelected() ? 0x4D80A0F0 : 0x4DA0A0A0;
-                guiGraphics.fill(left, top, left + width, top + height, color);
-            }
+
         }
 
         @Override

@@ -3,7 +3,6 @@ package org.daylight.improvedchat.common.ui.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,9 +14,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
-public class ChatFilterScreen extends Screen {
+public class AllChatFiltersScreen extends Screen {
     private final Screen lastScreen;
     protected FilterSelectionList filterSelectionList;
 
@@ -27,7 +25,7 @@ public class ChatFilterScreen extends Screen {
     private Button deleteButton;
     private Button addButton;
 
-    public ChatFilterScreen(Screen lastScreen) {
+    public AllChatFiltersScreen(Screen lastScreen) {
         super(Component.translatable("improvedchat.title.filters"));
         this.lastScreen = lastScreen;
     }
@@ -37,7 +35,7 @@ public class ChatFilterScreen extends Screen {
         // Пересоздаем кнопки каждый раз (стандартное поведение MC)
         this.clearWidgets();
 
-        this.filterSelectionList = new FilterSelectionList(this, this.minecraft, this.width, this.height - 64 - 32, 32, 36);
+        this.filterSelectionList = new FilterSelectionList(this, this.minecraft, this.width, this.height - 36 - 32, 32, 36);
 
         List<ChatFilterRule> rules = new ArrayList<>();
         rules.addAll(FilterEngine.globalRules());
@@ -56,29 +54,37 @@ public class ChatFilterScreen extends Screen {
         int buttonWidth = 74;
         int spacing = 4;
 
-        // Кнопка Назад
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, btn -> this.onClose())
-                .pos(this.width / 2 - buttonWidth - spacing / 2, this.height - 28)
-                .size(buttonWidth, 20)
-                .build());
+        int buttonsPerRow = 4;
 
-        // Кнопка Добавить
+        int xPos = (int) ((float) this.width / 2 - buttonWidth * 2 - spacing);
+        int yPos1Row = this.height - 28;
+
         this.addButton = Button.builder(Component.translatable("improvedchat.button.add"), btn -> this.openEditScreen(null))
-                .pos(this.width / 2 + spacing / 2, this.height - 28)
+                .pos(xPos, yPos1Row)
                 .size(buttonWidth, 20)
                 .build();
         this.addRenderableWidget(this.addButton);
 
-        // Группа кнопок действий над правилом (изначально неактивны)
+        xPos += buttonWidth + spacing;
+
         this.editButton = Button.builder(Component.translatable("improvedchat.button.edit"), btn -> this.editSelectedRule())
-                .pos((int) ((float) this.width / 2 - buttonWidth * 2 - spacing * 1.5f), this.height - 52)
+                .pos(xPos, yPos1Row)
                 .size(buttonWidth, 20)
                 .build();
 
+        xPos += buttonWidth + spacing;
+
         this.deleteButton = Button.builder(Component.translatable("improvedchat.button.delete"), btn -> this.confirmDeleteSelected())
-                .pos(this.width / 2 - buttonWidth - spacing / 2, this.height - 52)
+                .pos(xPos, yPos1Row)
                 .size(buttonWidth, 20)
                 .build();
+
+        xPos += buttonWidth + spacing;
+
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, btn -> this.onClose())
+                .pos(xPos, yPos1Row)
+                .size(buttonWidth, 20)
+                .build());
 
         this.addRenderableWidget(this.editButton);
         this.addRenderableWidget(this.deleteButton);
@@ -87,7 +93,7 @@ public class ChatFilterScreen extends Screen {
     }
 
     private void openEditScreen(@Nullable ChatFilterRule existingRule) {
-        this.minecraft.setScreen(new ChatFilterRuleScreen(this, existingRule));
+        this.minecraft.setScreen(new EditChatFilterRuleScreen(this, existingRule));
     }
 
     protected void editSelectedRule() {
@@ -105,9 +111,8 @@ public class ChatFilterScreen extends Screen {
             this.minecraft.setScreen(new ConfirmScreen(bool -> {
                 if (bool) {
                     this.deleteSelectedRule();
-                } else {
-                    this.minecraft.setScreen(this);
                 }
+                this.minecraft.setScreen(this);
             }, title, content, CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
         }
     }

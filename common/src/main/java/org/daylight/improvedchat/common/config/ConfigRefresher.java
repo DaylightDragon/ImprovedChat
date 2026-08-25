@@ -5,9 +5,8 @@ import net.minecraft.client.Minecraft;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
-import org.daylight.improvedchat.common.ui.screen.ChatFilterRuleScreen;
-import org.daylight.improvedchat.common.ui.screen.ChatFilterScreen;
-import org.daylight.improvedchat.common.ui.screen.FilterSelectionList;
+import org.daylight.improvedchat.common.ui.screen.AllChatFiltersScreen;
+import org.daylight.improvedchat.common.ui.screen.EditChatFilterRuleScreen;
 
 public class ConfigRefresher {
     public static void refreshFilter(boolean oldValue) {
@@ -37,14 +36,14 @@ public class ConfigRefresher {
     public static void checkNeedToOpenRuleCreation() {
         if(TemporaryData.SHOULD_OPEN_RULE_CREATION_FROM_CHAT && TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE != null) {
             TemporaryData.SHOULD_OPEN_RULE_CREATION_FROM_CHAT = false;
-            Minecraft.getInstance().setScreen(new ChatFilterRuleScreen(Minecraft.getInstance().screen, TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE));
+            Minecraft.getInstance().setScreen(new EditChatFilterRuleScreen(Minecraft.getInstance().screen, TemporaryData.MESSAGE_OPTIONS_GUIMESSAGE));
         }
     }
 
     public static void checkNeedToOpenRuleListScreen() {
         if(TemporaryData.SHOULD_OPEN_RULE_LIST_SCREEN) {
             TemporaryData.SHOULD_OPEN_RULE_LIST_SCREEN = false;
-            Minecraft.getInstance().setScreen(new ChatFilterScreen(Minecraft.getInstance().screen));
+            Minecraft.getInstance().setScreen(new AllChatFiltersScreen(Minecraft.getInstance().screen));
         }
     }
 }

@@ -1,7 +1,6 @@
 package org.daylight.improvedchat.common.ui.screen;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -16,7 +15,7 @@ import org.slf4j.Logger;
 import java.util.List;
 import java.util.Optional;
 
-public class ChatFilterRuleScreen extends Screen {
+public class EditChatFilterRuleScreen extends Screen {
     private static final Logger log = LogUtils.getLogger();
     private static final Component TITLE = Component.literal("Filter Rule");
 
@@ -30,6 +29,7 @@ public class ChatFilterRuleScreen extends Screen {
     private EditBox keyField;
     private CycleButton<MatchMode> matchModeButton;
     private CycleButton<Boolean> ignoreCaseButton;
+    private CycleButton<Boolean> isRegexButton;
     private Button saveButton;
     private Button cancelButton;
 
@@ -38,8 +38,9 @@ public class ChatFilterRuleScreen extends Screen {
     private String keyText = "";
     private MatchMode matchMode = MatchMode.CONTAINS;
     private boolean ignoreCase = true;
+    private boolean isRegex = false;
 
-    public ChatFilterRuleScreen(Screen parent, @Nullable GuiMessage sourceMessage) {
+    public EditChatFilterRuleScreen(Screen parent, @Nullable GuiMessage sourceMessage) {
         super(TITLE);
         this.parent = parent;
         this.sourceMessage = sourceMessage;
@@ -51,7 +52,7 @@ public class ChatFilterRuleScreen extends Screen {
         }
     }
 
-    public ChatFilterRuleScreen(Screen parent, ChatFilterRule existingRule) {
+    public EditChatFilterRuleScreen(Screen parent, ChatFilterRule existingRule) {
         super(TITLE);
         this.parent = parent;
         this.existingRule = Optional.ofNullable(existingRule); // TODO figure out why null got here
@@ -79,23 +80,25 @@ public class ChatFilterRuleScreen extends Screen {
     }
 
     private void loadExistingRule(ChatFilterRule rule) {
+        if(rule.isRegex()) {
+            String pattern = rule.messagePattern().pattern();
 
-        // Извлекаем паттерн из правила
-        String pattern = rule.messagePattern().pattern();
-        // Убираем экранирование для отображения
-        if (pattern.startsWith("\\Q") && pattern.endsWith("\\E")) {
-            pattern = pattern.substring(2, pattern.length() - 2);
-        } else if (pattern.startsWith("^.*?") && pattern.endsWith(".*")) {
-            pattern = pattern.substring(4, pattern.length() - 2);
-        } else if (pattern.startsWith(".*") && pattern.endsWith(".*")) {
-            pattern = pattern.substring(2, pattern.length() - 2);
-        } else if (pattern.startsWith(".*") && pattern.endsWith("$")) {
-            pattern = pattern.substring(2, pattern.length() - 1);
-        } else if (pattern.startsWith("^") && pattern.endsWith("$")) {
-            pattern = pattern.substring(1, pattern.length() - 1);
+            if (pattern.startsWith("\\Q") && pattern.endsWith("\\E")) {
+                pattern = pattern.substring(2, pattern.length() - 2);
+            } else if (pattern.startsWith("^.*?") && pattern.endsWith(".*")) {
+                pattern = pattern.substring(4, pattern.length() - 2);
+            } else if (pattern.startsWith(".*") && pattern.endsWith(".*")) {
+                pattern = pattern.substring(2, pattern.length() - 2);
+            } else if (pattern.startsWith(".*") && pattern.endsWith("$")) {
+                pattern = pattern.substring(2, pattern.length() - 1);
+            } else if (pattern.startsWith("^") && pattern.endsWith("$")) {
+                pattern = pattern.substring(1, pattern.length() - 1);
+            }
+
+            this.patternText = pattern;
+        } else {
+            this.patternText = rule.originalText();
         }
-
-        this.patternText = pattern;
         this.matchMode = rule.mode();
         this.ignoreCase = rule.ignoreCase();
         this.keyText = rule.contentsKey().orElse("");
@@ -113,45 +116,69 @@ public class ChatFilterRuleScreen extends Screen {
         return Optional.empty();
     }
 
+    private EditBox addField(int fieldPosX, int fieldPosY, int fieldWidth, int fieldHeight, Component text) {
+        EditBox editBox = new EditBox(
+                this.font,
+                fieldPosX,
+                fieldPosY,
+                fieldWidth,
+                fieldHeight,
+                text
+        );
+        addRenderableWidget(editBox);
+        return editBox;
+    }
+
     @Override
     protected void init() {
         super.init();
 
         int centerX = this.width / 2;
         int centerY = this.height / 2;
-        int fieldWidth = 220;
-        int startY = centerY - 70;
+        int fieldWidth = 150;
+        int fieldHeight = 20;
+        int startY = centerY - 90;
         int rowHeight = 24;
         int labelWidth = 70;
 
-        // Поле ввода паттерна
-        this.patternField = new EditBox(
-                this.font,
-                centerX - fieldWidth / 2 + labelWidth,
-                startY,
-                fieldWidth - labelWidth,
-                20,
-                Component.literal("Pattern")
-        );
+        int fieldPosX = centerX - fieldWidth / 2 + labelWidth;
+        int rowPosY = startY;
+
+        // pattern field
+        this.patternField = addField(fieldPosX, rowPosY, fieldWidth, fieldHeight, Component.literal("Pattern"));
         patternField.setValue(patternText);
         patternField.setMaxLength(256);
         patternField.setResponder(this::onPatternChanged);
-        addRenderableWidget(patternField);
+
+        rowPosY += rowHeight;
+
+        // wheter is regex
+        this.isRegexButton = CycleButton.<Boolean>builder(value -> {
+                        onRegexButtonUpdated();
+                        return Component.translatable(value ? "improvedchat.gui.general.yes" : "improvedchat.gui.general.no");
+                })
+                .withValues(true, false)
+                .withInitialValue(isRegex)
+                .displayOnlyValue()
+                .create(
+                        fieldPosX,
+                        rowPosY,
+                        fieldWidth,
+                        fieldHeight,
+                        Component.literal("Use Regex")
+                );
+        addRenderableWidget(isRegexButton);
+
+        rowPosY += rowHeight;
 
         // Поле ключа (опционально)
-        this.keyField = new EditBox(
-                this.font,
-                centerX - fieldWidth / 2 + labelWidth,
-                startY + rowHeight,
-                fieldWidth - labelWidth,
-                20,
-                Component.literal("Key")
-        );
+        this.keyField = addField(fieldPosX, rowPosY, fieldWidth, fieldHeight, Component.literal("Key"));
         keyField.setValue(keyText);
         keyField.setMaxLength(128);
         keyField.setResponder(this::onKeyChanged);
-        keyField.setHint(Component.literal("Optional"));
-        addRenderableWidget(keyField);
+        keyField.setHint(Component.literal(""));
+
+        rowPosY += rowHeight;
 
         // Кнопка режима сравнения
         this.matchModeButton = CycleButton.<MatchMode>builder(MatchMode::getDisplayName)
@@ -159,50 +186,56 @@ public class ChatFilterRuleScreen extends Screen {
                 .withInitialValue(matchMode)
                 .displayOnlyValue()
                 .create(
-                        centerX - fieldWidth / 2 + labelWidth,
-                        startY + rowHeight * 2,
-                        fieldWidth - labelWidth,
-                        20,
-                        Component.literal("")
+                        fieldPosX,
+                        rowPosY,
+                        fieldWidth,
+                        fieldHeight,
+                        Component.literal("Match Mode")
                 );
+        matchModeButton.setValue(matchMode); // should trigger createLabelForValue
         addRenderableWidget(matchModeButton);
+
+        rowPosY += rowHeight;
 
         // Кнопка игнорирования регистра
         this.ignoreCaseButton = CycleButton.<Boolean>builder(value ->
-                        Component.literal(value ? "Yes" : "No"))
+                        Component.translatable(value ? "improvedchat.gui.general.yes" : "improvedchat.gui.general.no"))
                 .withValues(true, false)
                 .withInitialValue(ignoreCase)
                 .displayOnlyValue()
                 .create(
-                        centerX - fieldWidth / 2 + labelWidth + 60,
-                        startY + rowHeight * 3,
-                        80,
-                        20,
-                        Component.literal("")
+                        fieldPosX,
+                        rowPosY,
+                        fieldWidth,
+                        fieldHeight,
+                        Component.literal("Ignore Case")
                 );
         addRenderableWidget(ignoreCaseButton);
 
+        rowPosY += rowHeight + 15;
+
         // Кнопка сохранения
         this.saveButton = Button.builder(
-                        Component.literal(isEditing ? "Update" : "Add"),
+                        Component.translatable(isEditing ? "improvedchat.gui.editchatrulescreen.label.update" : "improvedchat.gui.editchatrulescreen.label.add"),
                         this::onSave
                 )
-                .pos(centerX - fieldWidth / 2, startY + rowHeight * 4 + 15)
+                .pos(centerX - fieldWidth / 2, rowPosY)
                 .width(fieldWidth / 2 - 5)
                 .build();
         addRenderableWidget(saveButton);
 
         // Кнопка отмены
         this.cancelButton = Button.builder(
-                        Component.literal("Cancel"),
+                        Component.translatable("improvedchat.gui.editchatrulescreen.label.cancel"),
                         this::onCancel
                 )
-                .pos(centerX + 5, startY + rowHeight * 4 + 15)
+                .pos(centerX + 5, rowPosY)
                 .width(fieldWidth / 2 - 5)
                 .build();
         addRenderableWidget(cancelButton);
 
         updateSaveButtonState();
+        onRegexButtonUpdated();
     }
 
     private void onPatternChanged(String text) {
@@ -221,13 +254,12 @@ public class ChatFilterRuleScreen extends Screen {
 
     private void onSave(Button button) {
         try {
-            log.info("Saving rule...");
-
-            // Получаем текущие значения
+            // current values
             MatchMode currentMode = matchModeButton.getValue();
             boolean currentIgnoreCase = ignoreCaseButton.getValue();
+            boolean currentIsRegexValue = isRegexButton.getValue();
 
-            // Подготавливаем ключ (если пустой - Optional.empty())
+            // getting translation key
             Optional<String> contentKey = keyText.trim().isEmpty() ?
                     Optional.empty() :
                     Optional.of(keyText.trim());
@@ -235,7 +267,7 @@ public class ChatFilterRuleScreen extends Screen {
             // Создаем правило с действием HIDE
             ChatFilterRule rule = ChatFilterCompiler.compileFromUi(
                     patternText.trim(),
-                    false, // Всегда false, используем обычный режим
+                    currentIsRegexValue,
                     currentMode,
                     contentKey,
                     List.of(FilterAction.HIDE),
@@ -256,7 +288,7 @@ public class ChatFilterRuleScreen extends Screen {
             // Показываем ошибку
             if (minecraft != null && minecraft.player != null) {
                 minecraft.player.sendSystemMessage(
-                        Component.literal("Error: " + e.getMessage())
+                        Component.translatable("improvedchat.gui.editchatrulescreen.label.error", e.getMessage())
                 );
             }
         }
@@ -264,6 +296,12 @@ public class ChatFilterRuleScreen extends Screen {
 
     private void onCancel(Button button) {
         onClose();
+    }
+
+    private void onRegexButtonUpdated() {
+        if(isRegexButton == null) return;
+        boolean currentRegexValue = isRegexButton.getValue();
+        matchModeButton.active = !currentRegexValue;
     }
 
     @Override
@@ -285,10 +323,14 @@ public class ChatFilterRuleScreen extends Screen {
         int rowHeight = 24;
         int labelWidth = 70;
 
+        int labelPosX = centerX - fieldWidth / 2 - 30;
+
+        int extraY = 6;
+
         // Рисуем заголовок
         guiGraphics.drawCenteredString(
                 font,
-                isEditing ? "Edit Filter Rule" : "Add Filter Rule",
+                Component.translatable(isEditing ? "improvedchat.gui.editchatrulescreen.title.editrule" : "improvedchat.gui.editchatrulescreen.title.addrule"),
                 width / 2,
                 startY - 45,
                 0xFFFFFF
@@ -297,33 +339,41 @@ public class ChatFilterRuleScreen extends Screen {
         // Подписи к полям
         guiGraphics.drawString(
                 font,
-                "Pattern:",
-                centerX - fieldWidth / 2,
-                startY + 6,
+                Component.translatable("improvedchat.gui.editchatrulescreen.label.pattern"),
+                labelPosX,
+                patternField.getY() + extraY,
                 0xAAAAAA
         );
 
         guiGraphics.drawString(
                 font,
-                "Key:",
-                centerX - fieldWidth / 2,
-                startY + rowHeight + 6,
+                Component.translatable("improvedchat.gui.editchatrulescreen.label.regex"),
+                labelPosX,
+                isRegexButton.getY() + extraY,
                 0xAAAAAA
         );
 
         guiGraphics.drawString(
                 font,
-                "Match Mode:",
-                centerX - fieldWidth / 2,
-                startY + rowHeight * 2 + 6,
+                Component.translatable("improvedchat.gui.editchatrulescreen.label.key"),
+                labelPosX,
+                keyField.getY() + extraY,
                 0xAAAAAA
         );
 
         guiGraphics.drawString(
                 font,
-                "Ignore Case:",
-                centerX - fieldWidth / 2,
-                startY + rowHeight * 3 + 6,
+                Component.translatable("improvedchat.gui.editchatrulescreen.label.matchmode"),
+                labelPosX,
+                matchModeButton.getY() + extraY,
+                0xAAAAAA
+        );
+
+        guiGraphics.drawString(
+                font,
+                Component.translatable("improvedchat.gui.editchatrulescreen.label.ignorecase"),
+                labelPosX,
+                ignoreCaseButton.getY() + extraY,
                 0xAAAAAA
         );
 

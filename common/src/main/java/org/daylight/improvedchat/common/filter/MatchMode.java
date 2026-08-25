@@ -3,6 +3,7 @@ package org.daylight.improvedchat.common.filter;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.util.Arrays;
 import java.util.Locale;
@@ -10,18 +11,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public enum MatchMode {
-    CONTAINS("Содержит"),
-    STARTS_WITH("Начинается с"),
-    ENDS_WITH("Заканчивается на"),
-    EQUALS("Полное совпадение");
+    CONTAINS("contains"),
+    STARTS_WITH("startswith"),
+    ENDS_WITH("endswith"),
+    EQUALS("equals");
 
-    private final Component displayName;
+    private final MutableComponent displayName;
 
     MatchMode(String name) {
-        this.displayName = Component.literal(name);
+        this.displayName = Component.translatable("improvedchat.general.matchmode." + name);
     }
 
-    public Component getDisplayName() {
+    public MutableComponent getDisplayName() {
         return displayName;
     }
 

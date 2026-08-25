@@ -28,5 +28,27 @@
   "improvedchat.button.edit": "Edit",
   "improvedchat.button.delete": "Delete",
   "improvedchat.delete.confirm.title": "Confirm Deletion",
-  "improvedchat.delete.confirm.text": "Are you sure you want to delete this rule?"
+  "improvedchat.delete.confirm.text": "Are you sure you want to delete this rule?",
+  "improvedchat.general.matchmode.contains": "Contains",
+  "improvedchat.general.matchmode.startswith": "Starts With",
+  "improvedchat.general.matchmode.endswith": "Ends With",
+  "improvedchat.general.matchmode.equals": "Equals",
+  "improvedchat.gui.allchatrulesscreen.matchmode.isregex": "Regex",
+  "improvedchat.gui.allchatrulesscreen.keydetails.specified": "Translation Key ",
+  "improvedchat.gui.allchatrulesscreen.keydetails.notspecified": "No Translation Key",
+
+  "improvedchat.gui.general.yes": "Yes",
+  "improvedchat.gui.general.no": "No",
+
+  "improvedchat.gui.editchatrulescreen.title.addrule": "Add Filter Rule",
+  "improvedchat.gui.editchatrulescreen.title.editrule": "Edit Filter Rule",
+  "improvedchat.gui.editchatrulescreen.label.pattern": "Pattern:",
+  "improvedchat.gui.editchatrulescreen.label.regex": "Regex:",
+  "improvedchat.gui.editchatrulescreen.label.key": "Key (Optional):",
+  "improvedchat.gui.editchatrulescreen.label.matchmode": "Match Mode:",
+  "improvedchat.gui.editchatrulescreen.label.ignorecase": "Ignore Case:",
+  "improvedchat.gui.editchatrulescreen.label.add": "Add",
+  "improvedchat.gui.editchatrulescreen.label.update": "Update",
+  "improvedchat.gui.editchatrulescreen.label.cancel": "cancel",
+  "improvedchat.gui.editchatrulescreen.label.error": "Error: %s"
 }
