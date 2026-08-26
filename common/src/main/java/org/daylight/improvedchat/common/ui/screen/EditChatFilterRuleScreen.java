@@ -57,7 +57,7 @@ public class EditChatFilterRuleScreen extends Screen {
         this.parent = parent;
         this.existingRule = Optional.ofNullable(existingRule); // TODO figure out why null got here
         this.sourceMessage = null;
-        this.isEditing = true;
+        this.isEditing = existingRule != null;
 
         this.existingRule.ifPresent(this::loadExistingRule);
     }

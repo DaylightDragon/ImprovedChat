@@ -207,6 +207,8 @@ public class AllChatFiltersScreen extends Screen {
                     break;
                 }
             }
+
+            FilterEngine.saveFilters();
         }
     }
 

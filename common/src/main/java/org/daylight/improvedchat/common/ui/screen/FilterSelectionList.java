@@ -74,7 +74,7 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
 
         @Override
         public void render(GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTick) {
-            guiGraphics.fill(left, top, left + width, top + height, 0x88212121);
+            guiGraphics.fill(left - 1, top, left + width - 3, top + height, 0x88212121);
 
             Font font = ((ScreenAccessor) this.screen).improvedChat$getFont();
 
@@ -87,7 +87,7 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
 
             MutableComponent mainText = Component.empty();
             if(!rule.isEnabled()) {
-                mainText.append(Component.translatable("improvedchat.gui.allchatrulesscreen.entrystatus.disabled").withStyle(secondaryTextGrayStyle))
+                mainText.append(Component.translatable("improvedchat.gui.allchatrulesscreen.entrystatus.disabled").withStyle(secondaryTextGrayStyle));
             }
             if(rule.isRegex()) {
                 mainText.append(Component.translatable("improvedchat.gui.allchatrulesscreen.matchmode.isregex").withStyle(regexPrefixStyle));
@@ -103,8 +103,8 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
 
             // Background (focused is done automatically)
             if(!this.isFocused()) {
-                int filterBgColor = isMouseOver(mouseX, mouseY) ? 0xFF1f1f1f : 0xDD292929;
-                guiGraphics.fill(left, top, left + width, top + height, filterBgColor);
+                int filterBgColor = isMouseOver(mouseX, mouseY) ? 0xFF141414 : 0xDD292929;
+                guiGraphics.fill(left - 1, top, left + width - 3, top + height, filterBgColor);
             }
 
             // Text
@@ -119,7 +119,7 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
             }
 
             if(!rule.isEnabled()) {
-                guiGraphics.fill(left, top, left + width, top + height, 0xBB1f1f1f); // Disabled ig
+                guiGraphics.fill(left - 1, top, left + width - 3, top + height, 0xBB1f1f1f); // Disabled ig
             }
         }
 

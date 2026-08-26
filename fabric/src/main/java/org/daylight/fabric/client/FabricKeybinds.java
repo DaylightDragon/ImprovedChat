@@ -32,7 +32,7 @@ public class FabricKeybinds {
             ModKeybindListeners.CHAT_PREFIX_SWITCH_LISTENER.tick();
             ModKeybindListeners.CHAT_FILTER_SWITCH_LISTENER.tick();
 
-            TemporaryData.CHAT_PEEK_ACTIVE = InputConstants.isKeyDown(
+            TemporaryData.CHAT_PEEK_ACTIVE = ModConfig.CHAT_PEEK_FEATURE_KEY > 0 && InputConstants.isKeyDown(
                     Minecraft.getInstance().getWindow().getWindow(),
                     ModConfig.CHAT_PEEK_FEATURE_KEY
             );

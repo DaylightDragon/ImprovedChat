@@ -43,7 +43,7 @@ public class NeoForgeKeybinds {
     }
 
     public static void onClientTick(ClientTickEvent event) {
-        TemporaryData.CHAT_PEEK_ACTIVE = InputConstants.isKeyDown(
+        TemporaryData.CHAT_PEEK_ACTIVE = ModConfig.CHAT_PEEK_FEATURE_KEY > 0 && InputConstants.isKeyDown(
                 Minecraft.getInstance().getWindow().getWindow(),
                 ModConfig.CHAT_PEEK_FEATURE_KEY
         );

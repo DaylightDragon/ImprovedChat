@@ -38,7 +38,7 @@
   "improvedchat.gui.allchatrulesscreen.keydetails.notspecified": "No Translation Key",
   "improvedchat.gui.allchatrulesscreen.toggleactive.enable": "Enable",
   "improvedchat.gui.allchatrulesscreen.toggleactive.disable": "Disable",
-  "improvedchat.gui.allchatrulesscreen.entrystatus.disabled": "(Disabled)",
+  "improvedchat.gui.allchatrulesscreen.entrystatus.disabled": "(Disabled) ",
 
   "improvedchat.gui.general.yes": "Yes",
   "improvedchat.gui.general.no": "No",

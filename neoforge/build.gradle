@@ -54,7 +54,8 @@ processResources {
 loom {
     runs {
         client {
-            programArgs '--width', '1920', '--height', '1080', '--fullscreen', 'false'
+            programArgs '--width', '960', '--height', '540', '--fullscreen', 'false'
+//            programArgs '--width', '1920', '--height', '1080', '--fullscreen', 'false'
         }
     }
 }
