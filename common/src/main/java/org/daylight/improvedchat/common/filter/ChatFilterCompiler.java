@@ -82,7 +82,22 @@ public final class ChatFilterCompiler {
                 actions,
                 priority,
                 ignoreCase,
-                mode
+                mode,
+                true
+        );
+    }
+
+    public static ChatFilterRule createEnabledOrDisabled(ChatFilterRule oldRule, boolean enabled) {
+        return new ChatFilterRule(
+                oldRule.originalText(),
+                oldRule.messagePattern(),
+                oldRule.isRegex(),
+                oldRule.contentsKey(),
+                oldRule.actions(),
+                oldRule.priority(),
+                oldRule.ignoreCase(),
+                oldRule.mode(),
+                enabled
         );
     }
 

@@ -36,6 +36,9 @@
   "improvedchat.gui.allchatrulesscreen.matchmode.isregex": "Регулярное",
   "improvedchat.gui.allchatrulesscreen.keydetails.specified": "Ключ Перевода ",
   "improvedchat.gui.allchatrulesscreen.keydetails.notspecified": "Нет Ключа Перевода",
+  "improvedchat.gui.allchatrulesscreen.toggleactive.enable": "Включить",
+  "improvedchat.gui.allchatrulesscreen.toggleactive.disable": "Выключить",
+  "improvedchat.gui.allchatrulesscreen.entrystatus.disabled": "(Не активно)",
 
   "improvedchat.gui.general.yes": "Да",
   "improvedchat.gui.general.no": "Нет",

@@ -3,6 +3,7 @@ package org.daylight.improvedchat.common.ui.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -24,6 +25,7 @@ public class AllChatFiltersScreen extends Screen {
     private Button editButton;
     private Button deleteButton;
     private Button addButton;
+    private Button toggleActiveButton;
 
     public AllChatFiltersScreen(Screen lastScreen) {
         super(Component.translatable("improvedchat.title.filters"));
@@ -71,6 +73,29 @@ public class AllChatFiltersScreen extends Screen {
                 .pos(xPos, yPos1Row)
                 .size(buttonWidth, 20)
                 .build();
+        this.addRenderableWidget(this.editButton);
+
+        xPos += buttonWidth + spacing;
+
+//        this.toggleActiveButton = CycleButton.<Boolean>builder(value -> {
+//                    onToggleActiveButtonPressed(value);
+//                    return Component.translatable(value ? "improvedchat.gui.allchatrulesscreen.toggleactive.enable" : "improvedchat.gui.allchatrulesscreen.toggleactive.disable");
+//                })
+//                .withValues(true, false)
+//                .withInitialValue(toggleActiveButtonShowsEnable)
+//                .displayOnlyValue()
+//                .create(
+//                        xPos, yPos1Row,
+//                        buttonWidth, 20,
+//                        Component.literal("Toggle Active")
+//                );
+        this.toggleActiveButton = Button.builder(Component.translatable(
+                "improvedchat.gui.allchatrulesscreen.toggleactive.disable"
+                ), btn -> this.onToggleActiveButtonPressed())
+                .pos(xPos, yPos1Row)
+                .size(buttonWidth, 20)
+                .build();
+        this.addRenderableWidget(this.toggleActiveButton);
 
         xPos += buttonWidth + spacing;
 
@@ -78,16 +103,14 @@ public class AllChatFiltersScreen extends Screen {
                 .pos(xPos, yPos1Row)
                 .size(buttonWidth, 20)
                 .build();
+        this.addRenderableWidget(this.deleteButton);
 
         xPos += buttonWidth + spacing;
 
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, btn -> this.onClose())
-                .pos(xPos, yPos1Row)
-                .size(buttonWidth, 20)
-                .build());
-
-        this.addRenderableWidget(this.editButton);
-        this.addRenderableWidget(this.deleteButton);
+//        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, btn -> this.onClose())
+//                .pos(xPos, yPos1Row)
+//                .size(buttonWidth, 20)
+//                .build());
 
         this.onSelectedChange(); // Устанавливаем начальное состояние активности
     }
@@ -159,6 +182,32 @@ public class AllChatFiltersScreen extends Screen {
 
         if (this.editButton != null) this.editButton.active = hasSelection;
         if (this.deleteButton != null) this.deleteButton.active = hasSelection;
+        if (this.toggleActiveButton != null) {
+            this.toggleActiveButton.active = hasSelection && selected.getRule() != null;
+            if(hasSelection && selected.getRule() != null) this.toggleActiveButton.setMessage(Component.translatable(selected.getRule().isEnabled() ? "improvedchat.gui.allchatrulesscreen.toggleactive.disable" : "improvedchat.gui.allchatrulesscreen.toggleactive.enable"));
+        }
+    }
+
+    private void onToggleActiveButtonPressed() {
+        FilterSelectionList.Entry selected = this.filterSelectionList.getSelectedEntry();
+        if(selected != null) {
+            ChatFilterRule rule = selected.getRule();
+
+            FilterEngine.removeRule(rule);
+            ChatFilterRule newRule = ChatFilterCompiler.createEnabledOrDisabled(rule, !rule.isEnabled());
+            FilterEngine.addRule(newRule);
+
+            rebuildList();
+
+            for(FilterSelectionList.Entry entry : filterSelectionList.children()) {
+                if(entry.getRule() == newRule) {
+                    filterSelectionList.setSelected(entry);
+                    filterSelectionList.setFocused(true);
+                    onSelectedChange();
+                    break;
+                }
+            }
+        }
     }
 
     @Override

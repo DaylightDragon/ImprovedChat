@@ -13,6 +13,8 @@ import org.daylight.improvedchat.common.ModColors;
 import org.daylight.improvedchat.common.filter.ChatFilterRule;
 import org.daylight.improvedchat.common.mixin.ScreenAccessor;
 
+import java.util.List;
+
 public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList.Entry> {
     private final AllChatFiltersScreen screen;
 
@@ -83,12 +85,15 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
 //                case CONTAINS -> "Contains "; // "~";
 //            };
 
-            MutableComponent mainText;
+            MutableComponent mainText = Component.empty();
+            if(!rule.isEnabled()) {
+                mainText.append(Component.translatable("improvedchat.gui.allchatrulesscreen.entrystatus.disabled").withStyle(secondaryTextGrayStyle))
+            }
             if(rule.isRegex()) {
-                mainText = Component.translatable("improvedchat.gui.allchatrulesscreen.matchmode.isregex").withStyle(regexPrefixStyle);
+                mainText.append(Component.translatable("improvedchat.gui.allchatrulesscreen.matchmode.isregex").withStyle(regexPrefixStyle));
                 mainText.append(Component.literal(rule.messagePattern().pattern()).withStyle(primaryTextMainStyle));
             } else {
-                mainText = prefix.append(Component.literal(" "));
+                mainText.append(prefix.append(Component.literal(" ")));
                 mainText.append(Component.literal(rule.originalText()).withStyle(primaryTextMainStyle));
             }
 
@@ -113,7 +118,9 @@ public class FilterSelectionList extends ObjectSelectionList<FilterSelectionList
                 guiGraphics.drawString(font, secondaryText, textLeft, textTop + font.lineHeight + 6, 0xA0A0A0, false);
             }
 
-
+            if(!rule.isEnabled()) {
+                guiGraphics.fill(left, top, left + width, top + height, 0xBB1f1f1f); // Disabled ig
+            }
         }
 
         @Override
