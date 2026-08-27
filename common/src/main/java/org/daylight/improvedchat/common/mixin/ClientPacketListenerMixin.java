@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
+    // Chat Prefixes Feature
     @ModifyArg(method = "sendChat", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ServerboundChatPacket;<init>(Ljava/lang/String;Ljava/time/Instant;JLnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/network/chat/LastSeenMessages$Update;)V"), index = 0)
     private String improvedChat$modifyChatMessage(String originalMessage) {
         if(ModConfig.PREFIX_FEATURE_ENABLED) return ModConfig.PREFIX_USER_SET_TEXT + originalMessage;
@@ -20,6 +21,7 @@ public abstract class ClientPacketListenerMixin {
     @Shadow
     public abstract void sendCommand(String string);
 
+    // Chat Prefixes Feature
     @Inject(
             method = "sendChat",
             at = @At("HEAD"),

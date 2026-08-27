@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Screen.class)
 public class ScreenMixin {
+    // Platform-independent mouse position update before most of the ui is drawn
     @Inject(
             method = "render",
             at = @At("HEAD")

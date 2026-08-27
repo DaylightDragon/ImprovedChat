@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
 public class GuiMixin {
+    // Don't clear Chat Feature
     @Inject(
             method = "onDisconnected",
             at = @At("HEAD")
@@ -17,6 +18,7 @@ public class GuiMixin {
         TemporaryFlags.DURING_DISCONNECT.set(true); // For ChatComponent
     }
 
+    // Don't clear Chat Feature
     @Inject(
             method = "onDisconnected",
             at = @At("TAIL")

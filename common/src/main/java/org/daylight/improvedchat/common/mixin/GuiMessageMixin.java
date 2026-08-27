@@ -31,11 +31,12 @@ public class GuiMessageMixin implements IFilteredMessageHolder {
         this.improvedChat$refilter(false);
     }
 
+    // Chat Filter Feature
     @Override
     public void improvedChat$refilter(boolean forceRefilter) {
         if(improvedChat$checked) return;
         FilterResult result = MessageFilter.getInstance().processMessage((GuiMessage) (Object) this);
-        System.out.println("Filter result: " + result);
+//        System.out.println("Filter result: " + result);
         if(result.matched() && result.actions().contains(FilterAction.HIDE)) {
             improvedChat$setExcludedByFilter(true);
         }

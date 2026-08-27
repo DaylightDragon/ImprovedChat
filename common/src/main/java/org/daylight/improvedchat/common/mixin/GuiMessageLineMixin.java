@@ -16,6 +16,7 @@ public class GuiMessageLineMixin implements IGuiMessageLink {
     @Unique
     private GuiMessage improvedChat$parentMessage;
 
+    // Chat Peek Feature, faking message age
     @Inject(
             method = "addedTime",
             at = @At("HEAD"),

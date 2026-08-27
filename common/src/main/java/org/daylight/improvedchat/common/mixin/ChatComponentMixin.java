@@ -62,6 +62,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
     @Shadow
     public abstract int getWidth();
 
+    // Chat Peek Feature
     @Inject(
             method = "render",
             at = @At("HEAD")
@@ -70,6 +71,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         TemporaryFlags.DETERMINING_MESSAGE_LINE_AGE_ON_RENDER.set(true); // for GuiMessage.Line
     }
 
+    // Chat Peek Feature
     @Inject(
             method = "render",
             at = @At("TAIL")
@@ -78,6 +80,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         TemporaryFlags.DETERMINING_MESSAGE_LINE_AGE_ON_RENDER.clear();
     }
 
+    // Don't Clear Chat Feature
     @Inject(
             method = "clearMessages",
             at = @At("HEAD"),
@@ -90,18 +93,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         }
     }
 
-//    @Inject(
-//            method = "refreshTrimmedMessages",
-//            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/GuiMessage;)V"),
-//            cancellable = true
-//    )
-//    private void filterOnAdd(CallbackInfo ci, @Local GuiMessage guimessage) {
-//
-//        if (MessageFilter.shouldHideMessage(guimessage)) {
-//            ci.cancel();
-//        }
-//    }
-
+    // Chat Filtering (Hiding) Feature
     @Inject(
             method = "addMessageToDisplayQueue",
             at = @At("HEAD"),
@@ -119,6 +111,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         }
     }
 
+    // Chat Filtering (Hiding) Feature
     @Inject(
             method = "addMessageToDisplayQueue",
             at = @At("TAIL")
@@ -141,17 +134,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         });
     }
 
-//    @ModifyVariable(
-//            method = "addMessageToDisplayQueue",
-//            at = @At(value = "INVOKE", target = "Ljava/util/List;add(ILjava/lang/Object;)V"),
-//            ordinal = 1,
-//            argsOnly = false
-//    )
-//    private GuiMessage.Line captureCreatedLine(GuiMessage.Line line) {
-//        System.out.println(line.content());
-//        return line;
-//    }
-
+    // Chat Interaction Menu Feature, saving message link to the current temporary line
     @Inject(
             method = "addMessageToDisplayQueue",
             at = @At(
@@ -165,14 +148,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         if(((Object) line) instanceof IGuiMessageLink guiMessageLink) {
             guiMessageLink.improvedChat$setMessage(message);
         }
-
-//        TemporaryFlags.ADDING_MESSAGE_TO_QUEUE.isSet() && //TODO delete later
-//        TemporaryFlags.ADDING_MESSAGE_TO_QUEUE.get()
     }
-
-//    @ModifyArg(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/GuiMessage;<init>(ILnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/gui/components/GuiMessageTag;)V"), index = 0)
-//    private String chatFilter$onAddMessage(GuiMessage message, CallbackInfo ci) {
-//    }
 
     @Unique
     private static final int MESSAGE_OPTIONS_ELEMENT_WIDTH = 10;
@@ -187,11 +163,9 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
     @Unique
     private static final int MESSAGE_OPTIONS_LEFT_OFFSET = (int) (0.5 * MESSAGE_OPTIONS_WIDTH);
 
-    @Unique
-    private static final Map<Integer, PosDefinedDoubleRect> improvedChat$BUTTON_BOUNDS_CACHE = new HashMap<>();
-
     private static final List<ChatContextMenuButton> chatContextMenuButtons = List.of(ChatContextMenuButton.COPY, ChatContextMenuButton.ADD_FILTER);
 
+    // Chat Interaction Menu Feature, ui render
     @Inject(
             method = "render",
             at = @At("TAIL")
@@ -282,9 +256,6 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
                 int buttonStartX = menuX + MENU_BORDER + MENU_PADDING;
                 int buttonY = menuY + MENU_BORDER + MENU_PADDING;
 
-                // Очищаем кэш перед обновлением
-                improvedChat$BUTTON_BOUNDS_CACHE.clear();
-
                 // Рисуем каждую кнопку
                 for (int buttonNum = 0; buttonNum < MESSAGE_OPTIONS_ELEMENTS_COUNT; buttonNum++) {
                     ChatContextMenuButton buttonType = chatContextMenuButtons.get(buttonNum);
@@ -299,7 +270,6 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
                             buttonY + ELEMENT_SIZE
                     );
                     TemporaryData.CHAT_MENU_BUTTON_RECTS.put(buttonType, buttonBounds);
-                    improvedChat$BUTTON_BOUNDS_CACHE.put(buttonNum, buttonBounds); // TODO remove legacy
 
                     // Выбираем иконку
                     ResourceLocation icon = ModResources.iconByButtonType(buttonType);
@@ -378,52 +348,6 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
                 textureLength,
                 1
         );
-    }
-
-    // Метод для получения bounding box кнопки по индексу (для кликов)
-    @Unique
-    public PosDefinedDoubleRect improvedChat$getButtonBounds(int buttonIndex) {
-        return improvedChat$BUTTON_BOUNDS_CACHE.get(buttonIndex);
-    }
-
-    //TODO determine real screen clamped y position and that doesn't cover the message
-    //TODO and the message x pos too
-    @Unique
-    public void improvedChat$renderSomethingAboveLine(GuiGraphics guiGraphics, int tickCount, int messageIndexInList, int customOffset) {
-        float f = (float)this.getScale();
-
-        // Приводим графику к тому же состоянию, что и в начале цикла рендера
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().scale(f, f, 1.0F);
-        guiGraphics.pose().translate(4.0F, 0.0F, 0.0F);
-
-        int l = guiGraphics.guiHeight();
-        int m = Mth.floor((l - 40) / f);
-        int o = this.getLineHeight();
-        double g = this.minecraft.options.chatLineSpacing().get();
-        int p = (int)Math.round(-8.0 * (g + 1.0) + 4.0 * g);
-
-        // 1. Позиция на экране с учетом скролла
-        int r = messageIndexInList - this.chatScrollbarPos;
-
-        // Проверяем, попадает ли сообщение вообще на экран
-        if (r >= 0 && r < this.getLinesPerPage()) {
-            // 2. Нижняя граница строки
-            int lineBottomY = m - r * o;
-
-            // 3. Координата для рисования над текстом (customOffset — например, 9 для высоты шрифта)
-            int drawY = lineBottomY + p - customOffset;
-
-            int preferredWidth = 40;
-
-            // 4. Координата X (например, начало текста)
-            int drawX = ((int) (getWidth() / getScale())) - preferredWidth;
-
-            // Пример отрисовки прямоугольника 10x10 над сообщением
-            guiGraphics.fill(drawX, drawY, drawX + preferredWidth, drawY + 10, 0xFFFF0000); // Красный квадрат
-        }
-
-        guiGraphics.pose().popPose();
     }
 
     @Unique
