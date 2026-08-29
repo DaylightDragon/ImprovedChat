@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.daylight.improvedchat.common.ModResources;
 import org.daylight.improvedchat.common.config.ModConfig;
+import org.daylight.improvedchat.common.config.category.FiltersConfigCategory;
 import org.daylight.improvedchat.common.data.MouseData;
 import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.dto.ChatContextMenuButton;
@@ -101,7 +102,7 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
     )
     private void improvedChat$onAddingMessageToDisplayQueue(GuiMessage message, CallbackInfo ci) {
         TemporaryFlags.ADDING_MESSAGE_TO_QUEUE.set(message);
-        if(ModConfig.CHAT_FILTER_FEATURE_ENABLED) {
+        if(FiltersConfigCategory.CHAT_FILTER_FEATURE_ENABLED) {
             if ((Object) message instanceof IFilteredMessageHolder messageHolder) {
                 messageHolder.improvedChat$refilter();
                 if (messageHolder.improvedChat$isExcludedByFilter()) {

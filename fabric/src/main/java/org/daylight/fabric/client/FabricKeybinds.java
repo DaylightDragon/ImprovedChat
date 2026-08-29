@@ -10,6 +10,8 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
 import org.daylight.improvedchat.common.ModKeybindListeners;
 import org.daylight.improvedchat.common.config.ModConfig;
+import org.daylight.improvedchat.common.config.category.FiltersConfigCategory;
+import org.daylight.improvedchat.common.config.category.PrefixesConfigCategory;
 import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.util.TickBasedHotkeyListener;
 import org.daylight.improvedchat.common.util.stash.ChatContextMenuTools;
@@ -59,13 +61,13 @@ public class FabricKeybinds {
 
     private static void initCustomKeybinds() {
         ModKeybindListeners.CHAT_PREFIX_SWITCH_LISTENER = new TickBasedHotkeyListener(
-                () -> ModConfig.PREFIX_FEATURE_SWITCH_KEY,
+                () -> PrefixesConfigCategory.PREFIX_FEATURE_SWITCH_KEY,
                 ModKeybindListeners::toggleChatPrefix,
                 ModKeybindListeners.DEFAULT_VALIDATOR
         );
     
         ModKeybindListeners.CHAT_FILTER_SWITCH_LISTENER = new TickBasedHotkeyListener(
-                () -> ModConfig.CHAT_FILTER_SWITCH_KEY,
+                () -> FiltersConfigCategory.CHAT_FILTER_SWITCH_KEY,
                 ModKeybindListeners::toggleChatFilter,
                 ModKeybindListeners.DEFAULT_VALIDATOR
         );

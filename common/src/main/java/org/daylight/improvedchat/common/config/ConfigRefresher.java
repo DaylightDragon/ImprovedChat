@@ -3,6 +3,7 @@ package org.daylight.improvedchat.common.config;
 import com.teamresourceful.resourcefulconfig.client.ConfigScreen;
 import net.minecraft.client.Minecraft;
 import org.daylight.improvedchat.common.ImprovedChatCommon;
+import org.daylight.improvedchat.common.config.category.FiltersConfigCategory;
 import org.daylight.improvedchat.common.data.TemporaryData;
 import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
 import org.daylight.improvedchat.common.ui.screen.AllChatFiltersScreen;
@@ -10,7 +11,7 @@ import org.daylight.improvedchat.common.ui.screen.EditChatFilterRuleScreen;
 
 public class ConfigRefresher {
     public static void refreshFilter(boolean oldValue) {
-        if(oldValue != ModConfig.CHAT_FILTER_FEATURE_ENABLED) {
+        if(oldValue != FiltersConfigCategory.CHAT_FILTER_FEATURE_ENABLED) {
             if((Object) Minecraft.getInstance().gui.getChat() instanceof IRefreshableFilterElement refreshableFilterElement) {
                 refreshableFilterElement.improvedChat$refreshTrimmedChat();
             }
@@ -21,7 +22,7 @@ public class ConfigRefresher {
         if(!TemporaryData.SHOULD_OPEN_CONFIG) return;
         TemporaryData.SHOULD_OPEN_CONFIG = false;
 
-        boolean oldFilterEnabledSetting = ModConfig.CHAT_FILTER_FEATURE_ENABLED;
+        boolean oldFilterEnabledSetting = FiltersConfigCategory.CHAT_FILTER_FEATURE_ENABLED;
 
         if(Minecraft.getInstance().screen != null) Minecraft.getInstance().screen.onClose();
         Minecraft.getInstance().setScreen(new ConfigScreen(Minecraft.getInstance().screen, ImprovedChatCommon.CONFIGURATOR.getConfig(ModConfig.class)) {

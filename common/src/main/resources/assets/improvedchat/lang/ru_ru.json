@@ -55,5 +55,7 @@
   "improvedchat.gui.editchatrulescreen.label.add": "Добавить",
   "improvedchat.gui.editchatrulescreen.label.update": "Изменить",
   "improvedchat.gui.editchatrulescreen.label.cancel": "Отменить",
-  "improvedchat.gui.editchatrulescreen.label.error": "Ошибка: %s"
+  "improvedchat.gui.editchatrulescreen.label.error": "Ошибка: %s",
+
+  "config.improvedconfig.button.open_menu.filters": "Открыть Редактор Фильтров"
 }

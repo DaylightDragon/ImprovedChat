@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
 import org.daylight.improvedchat.common.config.ModConfig;
+import org.daylight.improvedchat.common.config.category.FiltersConfigCategory;
+import org.daylight.improvedchat.common.config.category.PrefixesConfigCategory;
 import org.daylight.improvedchat.common.mixininterface.IRefreshableFilterElement;
 import org.daylight.improvedchat.common.util.IHotkeyListener;
 import org.daylight.improvedchat.common.util.InputBasedHotkeyListener;
@@ -23,11 +25,11 @@ public class ModKeybindListeners {
     public static IHotkeyListener CHAT_FILTER_SWITCH_LISTENER;
 
     public static void toggleChatPrefix() {
-        ModConfig.PREFIX_FEATURE_ENABLED = !ModConfig.PREFIX_FEATURE_ENABLED;
+        PrefixesConfigCategory.PREFIX_FEATURE_ENABLED = !PrefixesConfigCategory.PREFIX_FEATURE_ENABLED;
 
         if(Minecraft.getInstance().player != null) {
             Minecraft.getInstance().player.displayClientMessage(
-                    ModConfig.PREFIX_FEATURE_ENABLED
+                    PrefixesConfigCategory.PREFIX_FEATURE_ENABLED
                             ? Component.translatable("commands.improvedchat.chatprefixfeature.enabled")
                             : Component.translatable("commands.improvedchat.chatprefixfeature.disabled"), true
             );
@@ -35,7 +37,7 @@ public class ModKeybindListeners {
     }
 
     public static void toggleChatFilter() {
-        ModConfig.CHAT_FILTER_FEATURE_ENABLED = !ModConfig.CHAT_FILTER_FEATURE_ENABLED;
+        FiltersConfigCategory.CHAT_FILTER_FEATURE_ENABLED = !FiltersConfigCategory.CHAT_FILTER_FEATURE_ENABLED;
 
         if((Object) Minecraft.getInstance().gui.getChat() instanceof IRefreshableFilterElement refreshableFilterElement) {
             refreshableFilterElement.improvedChat$refreshTrimmedChat();
@@ -43,7 +45,7 @@ public class ModKeybindListeners {
 
         if(Minecraft.getInstance().player != null) {
             Minecraft.getInstance().player.displayClientMessage(
-                    ModConfig.CHAT_FILTER_FEATURE_ENABLED
+                    FiltersConfigCategory.CHAT_FILTER_FEATURE_ENABLED
                             ? Component.translatable("commands.improvedchat.chatfilterfeature.enabled")
                             : Component.translatable("commands.improvedchat.chatfilterfeature.disabled"), true
             );
