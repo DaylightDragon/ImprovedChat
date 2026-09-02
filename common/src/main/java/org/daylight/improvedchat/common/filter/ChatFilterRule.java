@@ -18,7 +18,8 @@ public record ChatFilterRule(
         int priority,
         boolean ignoreCase,
         MatchMode mode,
-        boolean isEnabled
+        boolean isEnabled,
+        boolean onlyCheckedOnReceiving
 ) implements Comparable<ChatFilterRule> {
     public static final Codec<ChatFilterRule> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("original_text").forGetter(ChatFilterRule::originalText),
@@ -32,7 +33,8 @@ public record ChatFilterRule(
             Codec.INT.fieldOf("priority").forGetter(ChatFilterRule::priority),
             Codec.BOOL.fieldOf("ignore_case").forGetter(ChatFilterRule::ignoreCase),
             MatchMode.CODEC.fieldOf("mode").forGetter(ChatFilterRule::mode),
-            Codec.BOOL.fieldOf("is_enabled").forGetter(ChatFilterRule::isEnabled)
+            Codec.BOOL.fieldOf("is_enabled").forGetter(ChatFilterRule::isEnabled),
+            Codec.BOOL.fieldOf("only_checked_on_receiving").forGetter(ChatFilterRule::onlyCheckedOnReceiving)
             ).apply(instance, ChatFilterRule::new));
 
     // Используем WeakHashMap для кэширования без хранения в record

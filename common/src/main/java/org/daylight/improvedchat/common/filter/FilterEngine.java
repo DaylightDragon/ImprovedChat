@@ -9,6 +9,8 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.util.GsonHelper;
+import org.daylight.improvedchat.common.data.TemporaryData;
+import org.daylight.improvedchat.common.util.TemporaryFlags;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -129,6 +131,7 @@ public class FilterEngine {
     private static FilterResult testRules(List<ChatFilterRule> rules, String text) {
         // Сортируем по приоритету один раз при добавлении, а не при каждой проверке
         for (ChatFilterRule rule : rules) {
+            if(rule.onlyCheckedOnReceiving() && !TemporaryFlags.ADDING_COMPLETELY_NEW_MESSAGE.get()) return FilterResult.NO_MATCH;
             if(!rule.isRegex()) {
                 String ruleText = rule.originalText();
                 String localText = text;

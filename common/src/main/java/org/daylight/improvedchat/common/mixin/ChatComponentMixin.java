@@ -94,6 +94,23 @@ public abstract class ChatComponentMixin implements IRefreshableFilterElement {
         }
     }
 
+    // Chat Filtering Feature, single activation triggers
+    @Inject(
+            method = "addMessageToDisplayQueue",
+            at = @At("HEAD")
+    )
+    private void improvedChat$onAddingMessage(CallbackInfo ci) {
+        TemporaryFlags.ADDING_COMPLETELY_NEW_MESSAGE.set(true);
+    }
+
+    @Inject(
+            method = "addMessageToDisplayQueue",
+            at = @At("HEAD")
+    )
+    private void improvedChat$afterAddingMessage(CallbackInfo ci) {
+        TemporaryFlags.ADDING_COMPLETELY_NEW_MESSAGE.set(false);
+    }
+
     // Chat Filtering (Hiding) Feature
     @Inject(
             method = "addMessageToDisplayQueue",

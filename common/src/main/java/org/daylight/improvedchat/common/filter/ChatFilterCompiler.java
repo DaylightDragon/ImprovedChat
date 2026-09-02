@@ -83,8 +83,16 @@ public final class ChatFilterCompiler {
                 priority,
                 ignoreCase,
                 mode,
-                true
+                true,
+                shouldCheckOnlyOnReceiving(actions)
         );
+    }
+
+    public static boolean shouldCheckOnlyOnReceiving(List<FilterAction> actions) {
+        for (FilterAction action : actions) {
+            if(action == FilterAction.SEND_MESSAGE) return true;
+        }
+        return false;
     }
 
     public static ChatFilterRule createEnabledOrDisabled(ChatFilterRule oldRule, boolean enabled) {
@@ -97,7 +105,8 @@ public final class ChatFilterCompiler {
                 oldRule.priority(),
                 oldRule.ignoreCase(),
                 oldRule.mode(),
-                enabled
+                enabled,
+                oldRule.onlyCheckedOnReceiving()
         );
     }
 
