@@ -54,7 +54,7 @@
   "improvedchat.gui.editchatrulescreen.label.ignorecase": "Ignore Case:",
   "improvedchat.gui.editchatrulescreen.label.add": "Add",
   "improvedchat.gui.editchatrulescreen.label.update": "Update",
-  "improvedchat.gui.editchatrulescreen.label.cancel": "cancel",
+  "improvedchat.gui.editchatrulescreen.label.cancel": "Cancel",
   "improvedchat.gui.editchatrulescreen.label.error": "Error: %s",
 
   "config.improvedconfig.button.open_menu.filters": "Open Filter Editor"
